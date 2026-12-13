@@ -1,0 +1,97 @@
+{
+  "title": "Fable 5.2 TRAFİKSİZ İSTANBUL PROJESİ | DENEYSEL CLAUDE PROJELERİ-2",
+  "channel": "Fatih Demirel",
+  "url": "https://www.youtube.com/watch?v=3fHMwRqD8Mo",
+  "duration": "11:50",
+  "note": "Structure only, from spec/reference/FORMAT_ANALYSIS.md. Times are approximate beat boundaries [CONFIRM against the video chapters]. Never copy wording or numbers.",
+  "beats": [
+    {
+      "id": "R1",
+      "time": "0:00-0:40",
+      "name": "Cold open / result preview",
+      "path": "Core",
+      "framing": "Face + result",
+      "vo": "Introduces the proposed intervention, the headline impact and the estimated cost before any process is shown.",
+      "onscreen": "THE RESULT FIRST",
+      "visual": "Finished 3D render of the proposal, headline number on screen.",
+      "transcript": ""
+    },
+    {
+      "id": "R2",
+      "time": "0:40-1:40",
+      "name": "Prompt and setup",
+      "path": "Core",
+      "framing": "Screen capture",
+      "vo": "Shows the exact request, chosen model, output preferences and the clarifying questions the AI asked back.",
+      "onscreen": "THE BRIEF",
+      "visual": "Claude Code prompt, clarifying-question dialog.",
+      "transcript": ""
+    },
+    {
+      "id": "R3",
+      "time": "1:40-3:00",
+      "name": "Parallel agents",
+      "path": "Core",
+      "framing": "Screen capture + diagram",
+      "vo": "Explains how research, map data, simulation and design are split among agents (19 agents, ~3 h, creator-reported).",
+      "onscreen": "THE AGENTS",
+      "visual": "Agent list / task split view.",
+      "transcript": ""
+    },
+    {
+      "id": "R4",
+      "time": "3:00-4:00",
+      "name": "Diagnosis",
+      "path": "Core",
+      "framing": "Map + data",
+      "vo": "Presents the chosen bridge, the causes of congestion and supporting evidence.",
+      "onscreen": "THE DIAGNOSIS",
+      "visual": "Map with congestion overlays.",
+      "transcript": ""
+    },
+    {
+      "id": "R5",
+      "time": "4:00-5:00",
+      "name": "Debate and selection",
+      "path": "Core",
+      "framing": "Scoreboard",
+      "vo": "Five agents propose different interventions; two reviewer agents (engineering, transport economics) challenge and score them.",
+      "onscreen": "THE DEBATE",
+      "visual": "Proposal cards and reviewer verdicts.",
+      "transcript": ""
+    },
+    {
+      "id": "R6",
+      "time": "5:00-8:00",
+      "name": "Deliverable reveal",
+      "path": "Core",
+      "framing": "Interactive walkthrough",
+      "vo": "Explorable 3D map, before/after split screen, driver view and x-ray of underground infrastructure.",
+      "onscreen": "THE BUILD",
+      "visual": "Navigable 3D city, split-screen before/after.",
+      "transcript": ""
+    },
+    {
+      "id": "R7",
+      "time": "8:00-10:00",
+      "name": "Critique, cost and limits",
+      "path": "Core",
+      "framing": "Face + caveats",
+      "vo": "Walks through trade-offs (e.g. toll increase), discloses time/usage cost, states missing ground surveys.",
+      "onscreen": "THE CATCH",
+      "visual": "Cost card, caveat list.",
+      "transcript": ""
+    },
+    {
+      "id": "R8",
+      "time": "10:00-11:50",
+      "name": "Closing question and showcase",
+      "path": "Core",
+      "framing": "Face -> promo",
+      "vo": "Asks viewers to judge the proposal, suggests another use case, then plays the AI-made 90-second promo.",
+      "onscreen": "YOUR VERDICT",
+      "visual": "Cinematic promo film.",
+      "transcript": ""
+    }
+  ]
+}

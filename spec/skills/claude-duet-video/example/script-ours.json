@@ -1,0 +1,119 @@
+{
+  "doc": "ours",
+  "title": "What Will You Do in the Future with AI? · v1",
+  "format": "1920x1080, 30 fps. Real-problem-solved-with-AI format (see spec/reference/FORMAT_ANALYSIS.md): hook with the result, show the brief, show the agents, diagnose with sources, let options compete, reveal the artifact, stress-test, close with a decision question. ~150 wpm, ~9:00.",
+  "source": "Seed: 'What are you going to do in the future with AI?' We ask the AI, it collects your skills and traits plus what else you need to survive and thrive, and builds a plan. Research in /research, framework in spec/FRAMEWORK.md and /framework. Every number is sourced; every personal fact about Rifat is [CONFIRM] until he signs it off.",
+  "scenes": [
+    {
+      "id": "S1",
+      "time": "0:00-0:30",
+      "name": "Hook: the question nobody can answer for you",
+      "path": "Core",
+      "framing": "Face full → result preview",
+      "vo": "What are you going to do in the future with AI? Not the economy. You. So I asked the AI that exact question, and made it interview me first: my skills, my traits, my money, my network. It came back with a score, three jobs it thinks I can actually win, and one uncomfortable truth. Let's see if it's right.",
+      "onscreen": "WHAT WILL YOU DO WITH AI?",
+      "visual": "Cold open on the finished /framework result card: Odds score dial, three archetype chips, a red 'uncomfortable truth' sticky. Quick push-in, then cut to face.",
+      "inspired": "R1"
+    },
+    {
+      "id": "S2",
+      "time": "0:30-1:15",
+      "name": "The brief and the rules",
+      "path": "Core",
+      "framing": "Screen capture of the prompt",
+      "vo": "Here's the brief. One: interview me before you advise me. Two: use real labour-market research, with sources, no vibes. Three: give me jobs an individual can do, not jobs a corporation creates. Four: tell me what else I need besides skills to survive the next five years. And five: argue with yourself before you answer. Success means a plan I'd bet ninety days of my life on.",
+      "onscreen": "THE BRIEF · 5 RULES",
+      "visual": "The prompt typed into Claude Code, each rule highlighting as it is read. Lower-third: 'Success = a 90-day plan I would actually follow'.",
+      "inspired": "R2"
+    },
+    {
+      "id": "S3",
+      "time": "1:15-2:00",
+      "name": "The test case: a career built, broken and rebuilt",
+      "path": "Core",
+      "framing": "Face + career timeline line-art",
+      "vo": "The guinea pig is me, Rifat Erdem Sahin. I've changed roles more than once. [CONFIRM: the role list, in order]. Every change followed the same loop: build something, watch it break, fix it, adapt. I actually like that loop. So the real question is whether that habit is worth more in the AI age, or less.",
+      "onscreen": "BUILD → FIX → ADAPT",
+      "visual": "Horizontal timeline: each role a node [CONFIRM labels], arrows looping back on themselves to form the Build → Fix → Adapt ring. Presenter lower-third with name.",
+      "inspired": "R3"
+    },
+    {
+      "id": "S4",
+      "time": "2:00-2:50",
+      "name": "The AI team",
+      "path": "Core",
+      "framing": "Screen capture + agent cards",
+      "vo": "Instead of one chatbot, five roles. An Interviewer who asks about my skills, traits and constraints. A Researcher who reads the labour-market reports. A Career Designer who proposes jobs. A Skeptic whose only job is to attack those proposals. And a Reviewer who scores what survives. The interview took about twenty minutes. [CONFIRM: real run time and cost].",
+      "onscreen": "5 AGENTS · 1 QUESTION",
+      "visual": "Five agent cards fan out from the prompt: 🎤 Interviewer, 🔎 Researcher, 🧭 Designer, 🪓 Skeptic, ⚖️ Reviewer. Lines show hand-offs. Real terminal footage behind at 40% dim.",
+      "inspired": "R3"
+    },
+    {
+      "id": "S5",
+      "time": "2:50-4:00",
+      "name": "Diagnosis: what the evidence actually says",
+      "path": "Core",
+      "framing": "Data boards",
+      "vo": "First, what the Researcher found. The World Economic Forum expects a hundred and seventy million jobs created and ninety-two million displaced by 2030, so a net gain, but almost forty percent of today's skills change. The ILO says one in four workers is exposed to generative AI, and most of those jobs get transformed, not erased. Stanford found the real pain so far: hiring of twenty-two to twenty-five year olds in highly exposed jobs is falling, mostly where AI automates the work. And Yale's Budget Lab says the overall job market still looks stable. So: no apocalypse, but the bottom rung of the ladder is getting thinner.",
+      "onscreen": "TRANSFORMED, NOT ERASED · THE BOTTOM RUNG IS THINNING",
+      "visual": "Four source cards, each with its logo-free label and a 'SOURCED' tag: WEF 170M/92M bars; ILO 1-in-4 icon grid; Stanford early-career line chart (label: descriptive, not causal); Yale 'stability' gauge. Source line under each.",
+      "inspired": "R4"
+    },
+    {
+      "id": "S6",
+      "time": "4:00-5:00",
+      "name": "The framework: five layers of you",
+      "path": "Core",
+      "framing": "Line-art build",
+      "vo": "Then the Interviewer turned that into a framework. Five layers. Skills: what you can do, tagged as automate, augment, or human-only. Traits: curiosity, resilience, judgement, agency. Capital: proof of work, network, money runway, health. Context: your domain, your location, who trusts you. And Direction: what you'd do even on a bad day. Skills alone are the layer AI attacks first. The other four are your moat.",
+      "onscreen": "SKILLS · TRAITS · CAPITAL · CONTEXT · DIRECTION",
+      "visual": "A five-layer stack builds bottom-up on the spoken word. Skills layer glows red ('AI attacks here first'), the other four turn green ('your moat').",
+      "inspired": "R4"
+    },
+    {
+      "id": "S7",
+      "time": "5:00-6:00",
+      "name": "Options compete",
+      "path": "Core",
+      "framing": "Scoreboard",
+      "vo": "The Designer proposed six kinds of work an individual can do in the AI age: the agent boss who runs AI teams, the domain expert with AI superpowers, the AI implementer for small businesses, trust-and-verification roles, human-presence work like care, trades and coaching, and the one-person company. The Skeptic attacked each one. 'Solo builder' got hit hardest: everyone can build now, so building alone is not a moat. Distribution is.",
+      "onscreen": "6 ARCHETYPES · 1 SKEPTIC",
+      "visual": "Six archetype cards on a podium board; the Skeptic's axe strikes two of them with a one-line objection each. Reviewer scores appear as bars.",
+      "inspired": "R5"
+    },
+    {
+      "id": "S8",
+      "time": "6:00-7:15",
+      "name": "Reveal: my result and your tool",
+      "path": "Core",
+      "framing": "Screen capture of /framework",
+      "vo": "Here's the artifact. You answer about twenty questions, it gives you an odds score and your top three archetypes, and it writes the exact prompt to paste into your own AI so the interview continues with you. My top three: [CONFIRM: Rifat's actual top three from the tool]. And the uncomfortable truth it gave me: [CONFIRM: the weakest layer, e.g. capital or distribution]. The link is below. It runs in your browser and stores nothing on a server.",
+      "onscreen": "YOUR ODDS · YOUR TOP 3 · YOUR PROMPT",
+      "visual": "Live walkthrough: sliders move, the score dial climbs, archetype chips reorder, 'Copy prompt' button pressed, prompt pasted into a chat. Blur nothing personal: it is Rifat's own data.",
+      "inspired": "R6"
+    },
+    {
+      "id": "S9",
+      "time": "7:15-8:15",
+      "name": "Stress test: what this can't tell you",
+      "path": "Core",
+      "framing": "Face + caveat cards",
+      "vo": "Now the honest part. The score is a self-assessment, not a prediction. The reports disagree with each other, and the Stanford numbers are early and descriptive. The fifty-six percent wage premium PwC found for AI skills is an average across job ads, not a promise for you. And no framework knows your rent, your health or your family. What the AI did well was organise the evidence and ask better questions than I would have asked myself. What it can't do is take the risk for you.",
+      "onscreen": "ESTIMATE ≠ PREDICTION",
+      "visual": "Each caveat stamps on screen with a tag: MEASURED · SOURCED · ESTIMATED · SELF-REPORTED. Red underline on 'not a promise'.",
+      "inspired": "R7"
+    },
+    {
+      "id": "S10",
+      "time": "8:15-9:00",
+      "name": "Takeaway and the 90-day loop",
+      "path": "Core",
+      "framing": "Face full → end card",
+      "vo": "So what improves your odds? Use AI every day until it's boring. Move your work toward the tasks AI helps with, not the ones it replaces. Build proof of work in public, because the entry rung is thinning. Protect your runway and your network. And run the loop every ninety days: build, fix, adapt. Now your turn. Take the test, and tell me in the comments which archetype you got, and whether the AI was right.",
+      "onscreen": "BUILD → FIX → ADAPT · EVERY 90 DAYS",
+      "visual": "Five odds-improvers tick on as a checklist, collapse into the Build → Fix → Adapt ring, end card with /framework link, subscribe and next-video tease.",
+      "inspired": "R8"
+    }
+  ],
+  "notes": "Honesty rules: every statistic carries its source on screen (see /research). Labels on screen: MEASURED / SOURCED / ESTIMATED / SELF-REPORTED. Personal facts about Rifat stay [CONFIRM] until he approves them. No promise of jobs, income or outcomes."
+}
