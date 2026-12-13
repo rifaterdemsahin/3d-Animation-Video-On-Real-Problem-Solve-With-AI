@@ -41,6 +41,7 @@
       <button class="btn" id="listenStop" title="Stop Kokoro playback">⏹ Stop</button>
       <span class="pill" id="kokoroPill" title="Local Kokoro status">🔊 checking…</span>
       <a class="btn" id="screenplayToggle" href="/script?view=play" style="text-decoration:none">🎞️ Screenplay view</a>
+      <a class="btn" href="/script?view=focus" style="text-decoration:none" title="Black-and-white script only (Esc to exit)">🖤 Focus view</a>
       <span class="status" id="status"></span>
     </div>
 
@@ -119,6 +120,51 @@
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script>
+    // Focus view (/script?view=focus): black-and-white script only. Latest saved version, scene
+    // headings + voiceover (on-screen text optional), nothing else on the page. Esc returns to the editor.
+    (function () {
+      const q = new URLSearchParams(location.search);
+      if (q.get('view') !== 'focus') return;
+      const st = document.createElement('style');
+      st.textContent = `
+        html,body{background:#fff!important;color:#000!important}
+        body.focus>*:not(#focus){display:none!important}
+        #focus{max-width:760px;margin:0 auto;padding:56px 28px 120px;font:20px/1.7 Georgia,"Times New Roman",serif;color:#000}
+        #focus h1{font:700 26px/1.3 Georgia,serif;margin:0 0 4px}
+        #focus .meta{font:13px/1.4 system-ui,sans-serif;color:#555;margin-bottom:40px}
+        #focus .bar{position:fixed;top:12px;right:16px;display:flex;gap:8px;font:13px system-ui,sans-serif}
+        #focus .bar a,#focus .bar button{color:#000;background:#fff;border:1px solid #000;border-radius:4px;padding:4px 10px;cursor:pointer;text-decoration:none;font:inherit}
+        #focus section{margin:0 0 44px;break-inside:avoid}
+        #focus h2{font:700 13px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;border-bottom:1px solid #000;padding-bottom:4px}
+        #focus h2 span{font-weight:400;float:right}
+        #focus p{margin:0}
+        #focus .os{font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.06em;margin-top:10px}
+        #focus.no-os .os{display:none}
+        @media print{#focus .bar{display:none}#focus{padding-top:0}}`;
+      document.head.append(st);
+      document.body.classList.add('focus');
+      const root = document.createElement('div');
+      root.id = 'focus';
+      root.className = q.get('onscreen') === '1' ? '' : 'no-os';
+      root.innerHTML = '<p>Loading script…</p>';
+      document.body.append(root);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') location.href = '/script'; });
+      fetch('/api/scripts?doc=ours').then((r) => r.json()).then((d) => {
+        const vs = (d.versions || []).slice().sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+        const v = vs[vs.length - 1];
+        if (!v) { root.innerHTML = '<p>No script saved yet.</p>'; return; }
+        const words = v.scenes.reduce((a, s) => a + String(s.vo || '').split(/\s+/).filter(Boolean).length, 0);
+        root.innerHTML = `
+          <div class="bar"><button type="button" id="fOs">On-screen text</button><button type="button" onclick="print()">Print</button><a href="/script">Exit (Esc)</a></div>
+          <h1>${esc(v.label || 'Script')}</h1>
+          <div class="meta">${v.scenes.length} scenes · ${words} words · ~${Math.round(words / 150)} min at 150 wpm</div>
+          ${v.scenes.map((s) => `<section><h2>${esc(s.id)} · ${esc(s.name)} <span>${esc(s.time || '')}</span></h2><p>${esc(s.vo)}</p>${s.onscreen ? `<div class="os">ON SCREEN: ${esc(s.onscreen)}</div>` : ''}</section>`).join('')}`;
+        document.getElementById('fOs').onclick = () => root.classList.toggle('no-os');
+      }).catch(() => { root.innerHTML = '<p>Could not load the script.</p>'; });
+    })();
+  </script>
+  <script>
     (function () {
       const isPlay = new URLSearchParams(location.search).get('view') === 'play';
       const btn = document.getElementById('screenplayToggle');
@@ -172,6 +218,7 @@
             <h2 style="margin:0">🎞️ Screenplay view</h2>
             <span class="stat" id="playNoteCount">${countNotes()} scene note(s)</span>
             <span style="flex:1"></span>
+            <a class="btn" href="/script?view=focus" style="text-decoration:none">🖤 Focus view</a>
             <button class="btn primary" type="button" id="playCopyFeedback">📋 Copy feedback</button>
             <button class="btn" type="button" id="playListenAll">🔊 Listen to all</button>
             <button class="btn" type="button" id="playStop">⏹ Stop</button>
