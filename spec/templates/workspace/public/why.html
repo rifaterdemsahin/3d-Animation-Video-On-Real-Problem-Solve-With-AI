@@ -53,7 +53,7 @@
 
     <h2>📦 The final video and its spec</h2>
     <div class="grid cols-2">
-      <div class="card"><b>📺 Final video</b><p class="stat" id="video">Not published yet.</p><p class="stat">Title, description and thumbnail live on <a href="/videos">/videos</a>.</p></div>
+      <div class="card"><b>📺 Final video</b><p class="stat" id="video">Not published yet.</p><p class="stat" id="inspiration"></p><p class="stat">Title, description and thumbnail live on <a href="/videos">/videos</a>.</p></div>
       <div class="card"><b>🗂️ Spec snapshots</b><p class="stat">When a video is final, <code>npm run spec:snapshot -- --label final</code> freezes <code>spec/</code> into <code>spec-releases/</code> so the next video can start from exactly this kit.</p><div id="releases" class="stat">Loading…</div></div>
     </div>
   </main>
@@ -96,6 +96,7 @@
     function render() {
       $('rationale').value = doc.rationale || '';
       if (doc.video) $('video').innerHTML = `Published at <a href="${esc(doc.video)}" target="_blank" rel="noopener">${esc(doc.video.replace(/^https?:\/\//, ''))} ↗</a>.`;
+      if (doc.inspiration) $('inspiration').innerHTML = `💡 Inspiration video: <a href="${esc(doc.inspiration)}" target="_blank" rel="noopener">${esc(doc.inspiration.replace(/^https?:\/\//, ''))} ↗</a>. Its response inspired this 3D video.`;
       $('bands').innerHTML = doc.bands.map((b) => `<div class="band"><b>${esc(b.label)}</b> · ${b.min}+<br>${esc(b.detail)}</div>`).join('');
       $('rows').innerHTML = doc.criteria.map((c, i) => `<tr>
         <td><b>${esc(c.emoji)} ${esc(c.name)}</b><div class="note">${esc(c.note)}</div></td>

@@ -184,14 +184,15 @@ function defaultStrategy() {
 function defaultWhy() {
   return {
     question: 'Why build this video?',
-    video: '{{SOURCE_URL}}',
-    rationale: 'Everyone is quietly asking what they will do in the future with AI. This video answers it with a real experiment: the AI interviews a real person (Rifat, who has rebuilt his career several times), reads the labour-market evidence, argues with itself and hands back a tool viewers can use on themselves. Useful content that people respond to, a format that works for a small channel, and every piece (framework, research, tool, spec) is reusable.',
+    video: '',
+    inspiration: '{{SOURCE_URL}}',
+    rationale: 'Inspiration: Fatih Demirel\'s Trafiksiz Istanbul video, where a small channel used AI to solve a popular, real problem (Istanbul bridge traffic) and drew about 50x more visitors than the channel\'s usual response. That response inspired this one: a 3D video that solves a real problem with AI. The problem we pick is careers: what will you do in the future with AI? We are moving towards helping people with their careers. I learn 3D video production along the way, and the Skool community, which is focused on adapting their careers, gets a video on how to fix their career using AI.',
     criteria: [
-      { id: 'reverse-response', emoji: '🔁', name: 'Reverse response marketing', weight: 25, planned: 4, actual: null, note: 'Useful content pulls the right people in; they respond (comment, follow, join) instead of being pitched.' },
-      { id: 'small-channel', emoji: '📈', name: 'Performs for a small channel', weight: 20, planned: 4, actual: null, note: 'A timely release breakdown can compete on search and suggested traffic without a big subscriber base.' },
-      { id: 'self-learning', emoji: '🧠', name: 'Self-learning journey', weight: 20, planned: 5, actual: null, note: 'Building it taught me the product plus the whole AI production pipeline end to end.' },
-      { id: 'community', emoji: '🏫', name: 'Content for the Skool community', weight: 20, planned: 5, actual: null, note: 'Script, frames, renders and lessons learned become posts and lessons for the community.' },
-      { id: 'multi-purpose', emoji: '♻️', name: 'Multi-purpose & reusable', weight: 15, planned: 5, actual: null, note: 'One build yields a video, a thumbnail, community posts and a spec kit the next video starts from.' },
+      { id: 'reverse-response', emoji: '🔁', name: 'Reverse response marketing', weight: 25, planned: 4, actual: null, note: 'Inspiration video got ~50x more visitors than the channel\'s usual response. A useful career tool pulls people in; they respond instead of being pitched.' },
+      { id: 'small-channel', emoji: '📈', name: 'Performs for a small channel', weight: 20, planned: 4, actual: null, note: 'Proven: a small channel did this with the popular Istanbul traffic problem. Careers in the AI age is an equally popular, real problem.' },
+      { id: 'self-learning', emoji: '🧠', name: 'Self-learning journey', weight: 20, planned: 5, actual: null, note: 'Learn 3D video production: scenes, motion and rendering, on top of the AI video pipeline.' },
+      { id: 'community', emoji: '🏫', name: 'Content for the Skool community', weight: 20, planned: 5, actual: null, note: 'The Skool community is focused on adapting their careers: the video, /framework and /research become lessons for them.' },
+      { id: 'multi-purpose', emoji: '♻️', name: 'Multi-purpose & reusable', weight: 15, planned: 5, actual: null, note: 'I learn 3D; the community gets a video on how to fix their career using AI; the framework, research and spec are reused.' },
     ],
     bands: [
       { min: 80, label: '🟢 Build it', detail: 'Strong on most reasons. Go.' },
@@ -216,6 +217,7 @@ function sanitizeWhy(body) {
   return {
     question: String((body && body.question) || base.question).slice(0, 160),
     video: /^https:\/\/[\w.-]+\/\S*$/.test(String(body && body.video)) ? String(body.video).slice(0, 200) : base.video,
+    inspiration: /^https:\/\/[\w.-]+\/\S*$/.test(String(body && body.inspiration)) ? String(body.inspiration).slice(0, 200) : base.inspiration,
     rationale: String((body && body.rationale) || '').slice(0, 4000),
     criteria,
     bands: base.bands,
