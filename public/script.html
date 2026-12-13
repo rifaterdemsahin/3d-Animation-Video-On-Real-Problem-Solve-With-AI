@@ -141,7 +141,11 @@
         #focus,#focus *{color:#000!important;border-color:#000!important}#focus .meta{color:#555!important}
         #focus .os{font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.06em;margin-top:10px}
         #focus.no-os .os{display:none}
-        @media print{#focus .bar{display:none}#focus{padding-top:0}}`;
+        #focus .rd{float:none;margin-left:10px;background:#fff;border:1px solid #000;border-radius:4px;padding:1px 8px;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;vertical-align:1px}
+        #focus .rd:hover,#focus .bar button:hover{background:#000;color:#fff!important}
+        #focus section.reading{outline:2px solid #000;outline-offset:10px}
+        #focus .kst{font:12px/1.8 system-ui,sans-serif;color:#555!important;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        @media print{#focus .bar,#focus .rd{display:none}#focus{padding-top:0}#focus section.reading{outline:none}}`;
       document.head.append(st);
       document.body.classList.add('focus');
       const root = document.createElement('div');
@@ -158,11 +162,45 @@
         if (!v) { root.innerHTML = '<p>No script saved yet.</p>'; return; }
         const words = v.scenes.reduce((a, s) => a + String(s.vo || '').split(/\s+/).filter(Boolean).length, 0);
         root.innerHTML = `
-          <div class="bar"><button type="button" id="fOs">On-screen text</button><button type="button" onclick="print()">Print</button><a href="/script">Exit (Esc)</a></div>
+          <div class="bar"><span class="kst" id="fKst"></span><button type="button" id="fReadAll" title="Read every scene with Kokoro">🔊 Read all</button><button type="button" id="fStop" title="Stop Kokoro">⏹ Stop</button><button type="button" id="fOs">On-screen text</button><button type="button" onclick="print()">Print</button><a href="/script">Exit (Esc)</a></div>
           <h1>${esc(v.label || 'Script')}</h1>
           <div class="meta">${v.scenes.length} scenes · ${words} words · ~${Math.round(words / 150)} min at 150 wpm · select any text to add a 💬 note · review all on <a href="/feedback">/feedback</a></div>
-          ${v.scenes.map((s) => `<section data-fb-section="✍️ Script · ${esc(s.id)} ${esc(s.name)}"><h2>${esc(s.id)} · ${esc(s.name)} <span>${esc(s.time || '')}</span></h2><p>${esc(s.vo)}</p>${s.onscreen ? `<div class="os">ON SCREEN: ${esc(s.onscreen)}</div>` : ''}</section>`).join('')}`;
+          ${v.scenes.map((s, i) => `<section data-i="${i}" data-fb-section="✍️ Script · ${esc(s.id)} ${esc(s.name)}"><h2>${esc(s.id)} · ${esc(s.name)}${s.vo ? `<button type="button" class="rd" data-read="${i}" title="Read this scene with Kokoro">🔊 Read</button>` : ''} <span>${esc(s.time || '')}</span></h2><p>${esc(s.vo)}</p>${s.onscreen ? `<div class="os">ON SCREEN: ${esc(s.onscreen)}</div>` : ''}</section>`).join('')}`;
         document.getElementById('fOs').onclick = () => root.classList.toggle('no-os');
+        // 🔊 Kokoro read buttons (kokoro.js, loaded by nav.js): one per scene + Read all / Stop.
+        const kst = document.getElementById('fKst');
+        const say = (t) => { kst.textContent = t; kst.title = t; };
+        const mark = (i) => root.querySelectorAll('section').forEach((el) => el.classList.toggle('reading', Number(el.dataset.i) === i));
+        let run = 0;
+        const read = async (i) => {
+          const s = v.scenes[i];
+          mark(i);
+          root.querySelector(`section[data-i="${i}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          say(`🔊 ${s.id} · ${s.name}`);
+          await window.KokoroCtl.speak(s.vo, { label: s.id });
+        };
+        const fail = (err) => { mark(-1); say(`Kokoro: ${err.message}`); };
+        const ready = () => { if (window.KokoroCtl) return true; say('Kokoro helper not loaded yet.'); return false; };
+        const stopAll = () => { run += 1; if (window.KokoroCtl) window.KokoroCtl.stop(); mark(-1); say(''); };
+        root.addEventListener('click', async (e) => {
+          const b = e.target.closest('[data-read]');
+          if (!b || !ready()) return;
+          const i = Number(b.dataset.read);
+          if (window.KokoroCtl.isSpeaking(v.scenes[i].id)) { stopAll(); return; }
+          run += 1;
+          try { await read(i); mark(-1); say(''); } catch (err) { fail(err); }
+        });
+        document.getElementById('fStop').onclick = stopAll;
+        document.getElementById('fReadAll').onclick = async () => {
+          if (!ready()) return;
+          const mine = ++run;
+          for (let i = 0; i < v.scenes.length; i++) {
+            if (mine !== run) return;
+            if (!String(v.scenes[i].vo || '').trim()) continue;
+            try { await read(i); } catch (err) { fail(err); return; }
+          }
+          if (mine === run) { mark(-1); say('✅ Read all scenes'); }
+        };
       }).catch(() => { root.innerHTML = '<p>Could not load the script.</p>'; });
     })();
   </script>

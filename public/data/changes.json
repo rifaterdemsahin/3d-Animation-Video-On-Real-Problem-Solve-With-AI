@@ -1,6 +1,15 @@
 {
-  "updatedAt": "[CONFIRM: date]",
+  "updatedAt": "2026-12-13T18:28:13.180Z",
   "entries": [
+    {
+      "version": "0.2.0",
+      "date": "2026-12-13",
+      "at": "2026-12-13T18:28:13.168Z",
+      "title": "Kokoro read buttons in the focus view",
+      "items": [
+        "/script?view=focus gets a 🔊 Read button per scene and 🔊 Read all / ⏹ Stop in the top bar (local Kokoro through KokoroCtl)."
+      ]
+    },
     {
       "version": "0.1.0",
       "date": "[CONFIRM: date]",
@@ -8,7 +17,8 @@
       "items": [
         "Created from the reusable video kit.",
         "Replace this starter entry with your own history; newest first."
-      ]
+      ],
+      "at": "2026-12-13T17:17:57.000Z"
     }
   ]
 }
