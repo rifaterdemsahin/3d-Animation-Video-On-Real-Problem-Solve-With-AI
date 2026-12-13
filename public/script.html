@@ -128,7 +128,7 @@
       const st = document.createElement('style');
       st.textContent = `
         html,body{background:#fff!important;color:#000!important}
-        body.focus>*:not(#focus){display:none!important}
+        body.focus>*:not(#focus):not([id^=duetFb]){display:none!important}
         #focus{max-width:760px;margin:0 auto;padding:56px 28px 120px;font:20px/1.7 Georgia,"Times New Roman",serif;color:#000}
         #focus h1{font:700 26px/1.3 Georgia,serif;margin:0 0 4px}
         #focus .meta{font:13px/1.4 system-ui,sans-serif;color:#555;margin-bottom:40px}
@@ -146,6 +146,7 @@
       document.body.classList.add('focus');
       const root = document.createElement('div');
       root.id = 'focus';
+      root.dataset.feedback = 'Focus view'; // opt in to 💬 select-to-annotate (feedback.js)
       root.className = q.get('onscreen') === '1' ? '' : 'no-os';
       root.innerHTML = '<p>Loading script…</p>';
       document.body.append(root);
@@ -159,8 +160,8 @@
         root.innerHTML = `
           <div class="bar"><button type="button" id="fOs">On-screen text</button><button type="button" onclick="print()">Print</button><a href="/script">Exit (Esc)</a></div>
           <h1>${esc(v.label || 'Script')}</h1>
-          <div class="meta">${v.scenes.length} scenes · ${words} words · ~${Math.round(words / 150)} min at 150 wpm</div>
-          ${v.scenes.map((s) => `<section><h2>${esc(s.id)} · ${esc(s.name)} <span>${esc(s.time || '')}</span></h2><p>${esc(s.vo)}</p>${s.onscreen ? `<div class="os">ON SCREEN: ${esc(s.onscreen)}</div>` : ''}</section>`).join('')}`;
+          <div class="meta">${v.scenes.length} scenes · ${words} words · ~${Math.round(words / 150)} min at 150 wpm · select any text to add a 💬 note · review all on <a href="/feedback">/feedback</a></div>
+          ${v.scenes.map((s) => `<section data-fb-section="✍️ Script · ${esc(s.id)} ${esc(s.name)}"><h2>${esc(s.id)} · ${esc(s.name)} <span>${esc(s.time || '')}</span></h2><p>${esc(s.vo)}</p>${s.onscreen ? `<div class="os">ON SCREEN: ${esc(s.onscreen)}</div>` : ''}</section>`).join('')}`;
         document.getElementById('fOs').onclick = () => root.classList.toggle('no-os');
       }).catch(() => { root.innerHTML = '<p>Could not load the script.</p>'; });
     })();
