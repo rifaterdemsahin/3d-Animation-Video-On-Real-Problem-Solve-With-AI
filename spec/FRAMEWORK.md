@@ -52,7 +52,15 @@ A transparent **self-assessment**, not a prediction. Each of 20 answers is 0–5
 
 Bands: **80+ Thrive** (you are already adapting: pick an archetype and go deep) · **60–79 Adapt** (fix your weakest layer first) · **40–59 Exposed** (start the 90-day loop now) · **<40 Rebuild** (protect runway, learn AI daily, get one proof of work). The weakest layer is shown as the "uncomfortable truth".
 
-## 5. Ten ways to improve your odds (evidence-linked)
+## 5. Five ways to improve your odds (simplified, script S12)
+
+1. **Use AI every day, like Excel** (PwC 56% premium; AI going mainstream).
+2. **Put your work where AI multiplies you, and show the proof** (Anthropic augmentation; Stanford entry-rung signal).
+3. **Never stop learning** (WEF 39%, LinkedIn 70%; the reason for the Delivery Pilot).
+4. **Help each other**: learn in a community, build with your audience, share the upside (ILO: human input stays necessary).
+5. **Run Build → Fix → Adapt every 90 days** (AI lowers the cost of change; McKinsey: value comes from redesigning work).
+
+### The full ten (evidence-linked)
 
 1. **Use AI daily until it is boring.** Workers with AI skills earned a 56% wage premium in PwC's 2025 barometer (average across job ads).
 2. **Shift your tasks from automate to augment.** Early-career declines concentrate in work AI automates (Stanford); augmentation stays the dominant pattern on Claude.ai (Anthropic Economic Index).
@@ -67,7 +75,7 @@ Bands: **80+ Thrive** (you are already adapting: pick an archetype and go deep) 
 
 ## 6. The test case: Build → Fix → Adapt
 
-Rifat Erdem Sahin has changed roles several times and treats his career as something to build, break, fix and adapt. In the economic downturn he moved from DevOps to SRE, then on to AI. In the video he is the first person to run the framework. `[CONFIRM: role list, his /framework result, his weakest layer]`.
+Rifat Erdem Sahin has changed roles several times and treats his career as something to build, break, fix and adapt. In the economic downturn he moved from DevOps to SRE, then on to AI, and he is now moving education to the core. Adapting is his conation (drive) and, in his ikigai, what the world needs. Self-reported proof: ~10 GitHub repos in 2020 → 500+ now. His takes on each research finding are on `/research` (🗣️ Rifat's take, labelled OPINION). In the video he is the first person to run the framework. `[CONFIRM: role list, his /framework result, his weakest layer]`.
 
 ## 7. The agent council (multi-agent run, per the format)
 

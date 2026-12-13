@@ -1,7 +1,7 @@
 {
   "doc": "ours",
-  "title": "What Will You Do in the Future with AI? · v2",
-  "format": "1920x1080, 30 fps. Real-problem-solved-with-AI format (see spec/reference/FORMAT_ANALYSIS.md): hook with the result, show the brief, show the agents, diagnose with sources, let options compete, reveal the artifact, stress-test, close with a decision question. ~150 wpm, ~9:00.",
+  "title": "What Will You Do in the Future with AI? · v3",
+  "format": "1920x1080, 30 fps. Real-problem-solved-with-AI format (see spec/reference/FORMAT_ANALYSIS.md): hook with the result, show the brief, show the agents, diagnose with sources, let options compete, reveal the artifact, stress-test, close with a decision question. ~150 wpm, ~10:50.",
   "source": "Seed: 'What are you going to do in the future with AI?' We ask the AI, it collects your skills and traits plus what else you need to survive and thrive, and builds a plan. Research in /research, framework in spec/FRAMEWORK.md and /framework. Every number is sourced; every personal fact about Rifat is [CONFIRM] until he signs it off.",
   "scenes": [
     {
@@ -28,18 +28,18 @@
     },
     {
       "id": "S3",
-      "time": "1:15-2:00",
+      "time": "1:15-2:15",
       "name": "The test case: a career built, broken and rebuilt",
       "path": "Core",
       "framing": "Face + career timeline line-art",
-      "vo": "The guinea pig is me, Rifat Erdem Sahin. I've changed roles more than once. [CONFIRM: the earlier roles, in order]. Every change followed the same loop: build something, watch it break, fix it, adapt. I actually like that loop. When the economy turned down, I moved from DevOps to SRE, and then I moved on to AI. So the real question is whether that habit is worth more in the AI age, or less. Let's see if it stacks up.",
+      "vo": "The guinea pig is me, Rifat Erdem Sahin. I've changed roles more than once. [CONFIRM: the earlier roles, in order]. I've walked away from most of the careers I had. Every change followed the same loop: build something, watch it break, fix it, adapt. When the economy turned down, I moved from DevOps to SRE, and then I moved on to AI. Adapting is my drive, not just a skill. And in my ikigai, it is also what the world needs: millions of people are about to change jobs. So is that habit worth more in the AI age, or less? Let's see if it stacks up.",
       "onscreen": "BUILD → FIX → ADAPT",
-      "visual": "Horizontal timeline: earlier roles [CONFIRM labels] → DevOps → SRE (marked 'downturn') → AI, arrows looping back to form the Build → Fix → Adapt ring. Presenter lower-third with name.",
+      "visual": "Timeline: earlier roles [CONFIRM labels] → DevOps → SRE ('downturn') → AI, looping into the Build → Fix → Adapt ring. Then an ikigai diagram: 'good at: adapting' overlaps 'world needs: people who can change jobs'. Presenter lower-third.",
       "inspired": "R3"
     },
     {
       "id": "S4",
-      "time": "2:00-2:50",
+      "time": "2:15-3:05",
       "name": "The AI team: an agent council that argues",
       "path": "Core",
       "framing": "Screen capture + agent cards",
@@ -50,18 +50,40 @@
     },
     {
       "id": "S5",
-      "time": "2:50-4:00",
-      "name": "Diagnosis: what the evidence actually says",
+      "time": "3:05-4:10",
+      "name": "Diagnosis I: the numbers, and where I sit in them",
       "path": "Core",
-      "framing": "Data boards",
-      "vo": "First, what the Researcher found. The World Economic Forum expects a hundred and seventy million jobs created and ninety-two million displaced by 2030, so a net gain, but almost forty percent of today's skills change. The ILO says one in four workers is exposed to generative AI, and most of those jobs get transformed, not erased. Stanford found the real pain so far: hiring of twenty-two to twenty-five year olds in highly exposed jobs is falling, mostly where AI automates the work. And Yale's Budget Lab says the overall job market still looks stable. So: no apocalypse, but the bottom rung of the ladder is getting thinner.",
-      "onscreen": "TRANSFORMED, NOT ERASED · THE BOTTOM RUNG IS THINNING",
-      "visual": "Four source cards, each with its logo-free label and a 'SOURCED' tag: WEF 170M/92M bars; ILO 1-in-4 icon grid; Stanford early-career line chart (label: descriptive, not causal); Yale 'stability' gauge. Source line under each.",
+      "framing": "Data boards + face reactions",
+      "vo": "The Future agent went first, with the research. The World Economic Forum expects a hundred and seventy million jobs created and ninety-two million displaced by 2030. That churn is exactly what people will need help with. Almost forty percent of today's skills change, and fifty-nine in every hundred workers will need training. That's a lot of adults learning at once, so adults will have to learn from each other. The ILO says one in four workers is exposed to generative AI, and most of those jobs get transformed, not erased. I'm in that group: I work in IT as an SRE.",
+      "onscreen": "170M CREATED · 92M DISPLACED · 1 IN 4 EXPOSED",
+      "visual": "WEF bars (ESTIMATED), '59 of 100 need training' icon row with a peer-learning circle, ILO 1-in-4 grid (SOURCED) with one figure lit: 'me, SRE'. Source line under each.",
       "inspired": "R4"
     },
     {
       "id": "S6",
-      "time": "4:00-5:00",
+      "time": "4:10-5:15",
+      "name": "Diagnosis II: the sea pulling back",
+      "path": "Core",
+      "framing": "Data boards + metaphor",
+      "vo": "Then the Status-quo agent pushed back. Yale's Budget Lab says the job market still looks stable. Stanford sees the first crack: fewer hires of twenty-two to twenty-five year olds in jobs AI can automate. My read: this is the sea pulling back from the shore before a tsunami. It looks calm because the water is moving away. So are we ready for the artificial world we're building around jobs? The Past agent had a counterpoint: calculators didn't end accountants, and spreadsheets didn't either. [CONFIRM: source on accountant employment after calculators and spreadsheets]. McKinsey says over half of work hours are technically automatable, but nobody is forecasting the new complexity, or the new roles, that come with it.",
+      "onscreen": "STABLE… OR THE SEA PULLING BACK?",
+      "visual": "Yale 'stable' gauge (SOURCED) → Stanford early-career line (DESCRIPTIVE) → animated shoreline: water recedes, a wave builds on the horizon. Calculator → more accountants card [CONFIRM source]. McKinsey 57% bar tagged 'technical potential, not a forecast'.",
+      "inspired": "R4"
+    },
+    {
+      "id": "S7",
+      "time": "5:15-6:00",
+      "name": "Diagnosis III: AI becomes the new Excel",
+      "path": "Core",
+      "framing": "Data board + proof",
+      "vo": "Then the most useful number. PwC found jobs that ask for AI skills pay fifty-six percent more on average. To me, AI is becoming the new Excel: not for big companies only, everyone ends up in this boat. Anthropic's data says people mostly use AI to augment their work, not hand it over. That's my story too: in 2020 I had about ten repos on GitHub, now it's over five hundred, roughly doubling every year. AI multiplied me, it didn't replace me.",
+      "onscreen": "AI = THE NEW EXCEL",
+      "visual": "PwC 56% bar (SOURCED, average across job ads). Excel-grid morphs into a chat window. GitHub repo counter 10 → 500+ with a doubling curve (SELF-REPORTED) [PROOF: GitHub profile screenshot].",
+      "inspired": "R4"
+    },
+    {
+      "id": "S8",
+      "time": "6:00-6:50",
       "name": "The framework: five layers of you",
       "path": "Core",
       "framing": "Line-art build",
@@ -71,19 +93,19 @@
       "inspired": "R4"
     },
     {
-      "id": "S7",
-      "time": "5:00-6:00",
-      "name": "Options compete",
+      "id": "S9",
+      "time": "6:50-8:05",
+      "name": "Options compete, and what I'm already doing",
       "path": "Core",
-      "framing": "Scoreboard",
-      "vo": "The Designer proposed six kinds of work an individual can do in the AI age: the agent boss who runs AI teams, the domain expert with AI superpowers, the AI implementer for small businesses, trust-and-verification roles, human-presence work like care, trades and coaching, and the one-person company. The Status-quo agent attacked each one, and the Future agent defended it. 'Solo builder' got hit hardest: everyone can build now, so building alone is not a moat. Distribution is.",
+      "framing": "Scoreboard + Rifat notes",
+      "vo": "The Future agent proposed six kinds of work. The agent boss who runs AI teams: we already built a course on managing the bots. The domain expert with AI superpowers: get certified by the frontier AI labs. Trust and verification: even if AI does every stage of a skyscraper's structural design, a human still signs it off. Human-presence work, and education is one of the biggest growth areas. That's where I'm moving: education at the core. And the one-person company. The Status-quo agent attacked that one hardest: everyone can build now. But AI lowers the cost of change too, not just of building. So the moat is community: people building content with their audience and sharing the profits with them.",
       "onscreen": "6 ARCHETYPES · 1 DEBATE",
-      "visual": "Six archetype cards on a podium board; the Status-quo agent strikes two with a one-line objection each, the Future agent answers. Strategy agent scores appear as bars.",
+      "visual": "Six archetype cards on a podium; each gets a Rifat sticky: 'bots course', 'frontier-lab certificates', 'human signs the skyscraper', 'education at the core', 'community + profit share'. Status-quo agent strikes the one-person company; Future agent answers 'cost of change ↓'.",
       "inspired": "R5"
     },
     {
-      "id": "S8",
-      "time": "6:00-7:15",
+      "id": "S10",
+      "time": "8:05-9:15",
       "name": "Reveal: my result and your tool",
       "path": "Core",
       "framing": "Screen capture of /framework",
@@ -93,27 +115,27 @@
       "inspired": "R6"
     },
     {
-      "id": "S9",
-      "time": "7:15-8:15",
-      "name": "Stress test: what this can't tell you",
+      "id": "S11",
+      "time": "9:15-10:05",
+      "name": "Stress test: nobody knows, including the AI",
       "path": "Core",
       "framing": "Face + caveat cards",
-      "vo": "Now the honest part. The score is a self-assessment, not a prediction. The reports disagree with each other, and the Stanford numbers are early and descriptive. The fifty-six percent wage premium PwC found for AI skills is an average across job ads, not a promise for you. And no framework knows your rent, your health or your family. What the AI did well was organise the evidence and ask better questions than I would have asked myself. What it can't do is take the risk for you.",
+      "vo": "Now the honest part. Nobody knows what the future holds, including the AI. The score is a self-assessment, not a prediction. The reports disagree, and the Stanford numbers are early and descriptive. The fifty-six percent premium is an average, not a promise. And my take that kids who play in 3D worlds today could be in demand when robots arrive? That's a hunch, not research. What the AI did well was organise the evidence and ask better questions than I would have asked myself. What it can't do is take the risk for you.",
       "onscreen": "ESTIMATE ≠ PREDICTION",
-      "visual": "Each caveat stamps on screen with a tag: MEASURED · SOURCED · ESTIMATED · SELF-REPORTED. Red underline on 'not a promise'.",
+      "visual": "Caveat stamps: SOURCED · ESTIMATED · DESCRIPTIVE · SELF-REPORTED · OPINION. A 3D-game controller morphs into a robot arm, stamped OPINION.",
       "inspired": "R7"
     },
     {
-      "id": "S10",
-      "time": "8:15-9:00",
-      "name": "Takeaway and the 90-day loop",
+      "id": "S12",
+      "time": "10:05-10:50",
+      "name": "Five ways to improve your odds",
       "path": "Core",
       "framing": "Face full → end card",
-      "vo": "So what improves your odds? Use AI every day until it's boring. Move your work toward the tasks AI helps with, not the ones it replaces. Build proof of work in public, because the entry rung is thinning. Protect your runway and your network. And run the loop every ninety days: build, fix, adapt. Now your turn. Take the test, and tell me in the comments which archetype you got, and whether the AI was right.",
-      "onscreen": "BUILD → FIX → ADAPT · EVERY 90 DAYS",
-      "visual": "Five odds-improvers tick on as a checklist, collapse into the Build → Fix → Adapt ring, end card with /framework link, subscribe and next-video tease.",
+      "vo": "So, five ways to improve your odds. One: use AI every day, like Excel. Two: put your work where AI multiplies you, and show the proof. Three: never stop learning. That's why we set up the Delivery Pilot. [CONFIRM: one-line description of Delivery Pilot]. Four: help each other. Learn in a community and share the upside. Five: run the loop every ninety days: build, fix, adapt. Now your turn. Take the test, and tell me in the comments which archetype you got, and whether the AI was right.",
+      "onscreen": "5 WAYS · BUILD → FIX → ADAPT",
+      "visual": "Five checklist items tick on, each with its source tag (PwC · Anthropic · WEF · community · loop), collapse into the Build → Fix → Adapt ring; end card with /framework link and subscribe.",
       "inspired": "R8"
     }
   ],
-  "notes": "Honesty rules: every statistic carries its source on screen (see /research). Labels on screen: MEASURED / SOURCED / ESTIMATED / SELF-REPORTED. Personal facts about Rifat stay [CONFIRM] until he approves them. No promise of jobs, income or outcomes."
+  "notes": "v3: Rifat's research feedback woven in (ikigai + conation, SRE in the exposed group, tsunami metaphor, AI as the new Excel, 10→500+ repos, bots course, frontier-lab certificates, education at the core, community profit share, five simplified odds-improvers). Labels on screen: SOURCED / ESTIMATED / DESCRIPTIVE / SELF-REPORTED / OPINION. Personal facts stay [CONFIRM]/[PROOF] until signed off. No promise of jobs or income."
 }
