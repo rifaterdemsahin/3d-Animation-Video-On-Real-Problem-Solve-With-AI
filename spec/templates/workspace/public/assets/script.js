@@ -118,23 +118,20 @@
     else out.push(['ok', 'No unsourced claims, rates or urgency in the text']);
     // must-have content
     const musts = [
-      ['Cambridge onsite', 'cambridge'], ['Eventbrite', 'eventbrite'], ['Sunday live', 'sunday'],
-      ['free courses', 'free'], ['roadmap', 'roadmap'], ['mission', 'mission'], ['Skool link or community URL', 'skool'],
-      ['Path A', 'path a'], ['Path B', 'path b'],
+      ['the question (future with AI)', 'future with ai'], ['skills', 'skills'], ['traits', 'traits'],
+      ['Build → Fix → Adapt', 'build, fix'], ['the agent council', 'agent'], ['a sourced statistic', 'percent'],
+      ['the /framework tool', 'framework'], ['the 90-day loop', 'ninety days'], ['a caveat (not a prediction)', 'not a prediction'],
     ];
     for (const [label, key] of musts) {
       out.push(all.includes(key) ? ['ok', `Mentions ${label}`] : ['warn', `Missing: ${label}`]);
     }
-    // competitor gap checklist
-    const hasProof = scenes.some(s => /proof|member|real member/i.test(`${s.name} ${s.path}`));
-    out.push(hasProof ? ['ok', 'AI Systems Society gap: a real member proof scene exists'] : ['warn', 'AI Systems Society gap: no real member proof scene']);
+    // inspiration-video gap checklist (Trafiksiz İstanbul format)
+    const first = scenes[0];
+    out.push(first && /score|result|came back/i.test(first.vo) ? ['ok', 'Inspiration format: hook previews the result'] : ['warn', 'Inspiration format: hook does not preview the result']);
     const last = scenes[scenes.length - 1];
-    const hasCta = last && /join|link|skool\.com/i.test(`${last.vo} ${last.onscreen}`);
-    out.push(hasCta ? ['ok', 'AI Systems Society gap: last scene has a clear join call to action'] : ['warn', 'AI Systems Society gap: last scene has no clear join call to action']);
-    const hasGuarantee = /guarantee/i.test(all);
-    out.push(hasGuarantee ? ['warn', 'Guarantee mentioned: confirm it is real and sourced'] : ['ok', 'No guarantee claimed (add one only if Rifat offers it)']);
-    const hasValueStack = scenes.some(s => /(roadmap.*free|free.*roadmap|sunday.*free|free.*sunday)/i.test(`${s.vo} ${s.onscreen}`));
-    out.push(hasValueStack ? ['ok', 'AI Systems Society gap: value is listed together (roadmap, free, Sunday)'] : ['warn', 'AI Systems Society gap: no single “what you get” moment (roadmap, free, Sunday together)']);
+    out.push(last && /comment|your turn|tell me/i.test(`${last.vo} ${last.onscreen}`) ? ['ok', 'Inspiration format: ends on a question for the viewer'] : ['warn', 'Inspiration format: no closing question for the viewer']);
+    out.push(/guarantee|promise you/i.test(all) ? ['warn', 'Guarantee or promise mentioned: remove it'] : ['ok', 'No guarantee or promise claimed']);
+    out.push(scenes.some(s => /caveat|honest part|can't tell/i.test(`${s.name} ${s.vo}`)) ? ['ok', 'Inspiration format: a stress-test / caveat scene exists'] : ['warn', 'Inspiration format: no stress-test scene']);
     return out;
   }
   function renderSanity() {

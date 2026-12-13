@@ -1,6 +1,6 @@
 {
   "doc": "ours",
-  "title": "What Will You Do in the Future with AI? · v1",
+  "title": "What Will You Do in the Future with AI? · v2",
   "format": "1920x1080, 30 fps. Real-problem-solved-with-AI format (see spec/reference/FORMAT_ANALYSIS.md): hook with the result, show the brief, show the agents, diagnose with sources, let options compete, reveal the artifact, stress-test, close with a decision question. ~150 wpm, ~9:00.",
   "source": "Seed: 'What are you going to do in the future with AI?' We ask the AI, it collects your skills and traits plus what else you need to survive and thrive, and builds a plan. Research in /research, framework in spec/FRAMEWORK.md and /framework. Every number is sourced; every personal fact about Rifat is [CONFIRM] until he signs it off.",
   "scenes": [
@@ -32,20 +32,20 @@
       "name": "The test case: a career built, broken and rebuilt",
       "path": "Core",
       "framing": "Face + career timeline line-art",
-      "vo": "The guinea pig is me, Rifat Erdem Sahin. I've changed roles more than once. [CONFIRM: the role list, in order]. Every change followed the same loop: build something, watch it break, fix it, adapt. I actually like that loop. So the real question is whether that habit is worth more in the AI age, or less.",
+      "vo": "The guinea pig is me, Rifat Erdem Sahin. I've changed roles more than once. [CONFIRM: the earlier roles, in order]. Every change followed the same loop: build something, watch it break, fix it, adapt. I actually like that loop. When the economy turned down, I moved from DevOps to SRE, and then I moved on to AI. So the real question is whether that habit is worth more in the AI age, or less. Let's see if it stacks up.",
       "onscreen": "BUILD → FIX → ADAPT",
-      "visual": "Horizontal timeline: each role a node [CONFIRM labels], arrows looping back on themselves to form the Build → Fix → Adapt ring. Presenter lower-third with name.",
+      "visual": "Horizontal timeline: earlier roles [CONFIRM labels] → DevOps → SRE (marked 'downturn') → AI, arrows looping back to form the Build → Fix → Adapt ring. Presenter lower-third with name.",
       "inspired": "R3"
     },
     {
       "id": "S4",
       "time": "2:00-2:50",
-      "name": "The AI team",
+      "name": "The AI team: an agent council that argues",
       "path": "Core",
       "framing": "Screen capture + agent cards",
-      "vo": "Instead of one chatbot, five roles. An Interviewer who asks about my skills, traits and constraints. A Researcher who reads the labour-market reports. A Career Designer who proposes jobs. A Skeptic whose only job is to attack those proposals. And a Reviewer who scores what survives. The interview took about twenty minutes. [CONFIRM: real run time and cost].",
-      "onscreen": "5 AGENTS · 1 QUESTION",
-      "visual": "Five agent cards fan out from the prompt: 🎤 Interviewer, 🔎 Researcher, 🧭 Designer, 🪓 Skeptic, ⚖️ Reviewer. Lines show hand-offs. Real terminal footage behind at 40% dim.",
+      "vo": "Instead of one chatbot, I built a council of four agents that talk to each other. A Past agent that learns my history: every role, what broke, what I fixed. A Status-quo agent that looks at where I stand today and pushes back on anything too optimistic. A Future agent that reads the labour-market research and asks where work is going. And a Strategy agent that chairs the debate and turns it into a plan. They go round in rounds until the Strategy agent can defend one answer. [CONFIRM: real run time and cost].",
+      "onscreen": "PAST · STATUS QUO · FUTURE · STRATEGY",
+      "visual": "Four agent cards around a round table: 🕰️ Past, 📍 Status quo, 🔭 Future, ♟️ Strategy (chair). Speech-bubble arrows pass between them in rounds; a round counter ticks. Real terminal transcript behind at 40% dim.",
       "inspired": "R3"
     },
     {
@@ -65,7 +65,7 @@
       "name": "The framework: five layers of you",
       "path": "Core",
       "framing": "Line-art build",
-      "vo": "Then the Interviewer turned that into a framework. Five layers. Skills: what you can do, tagged as automate, augment, or human-only. Traits: curiosity, resilience, judgement, agency. Capital: proof of work, network, money runway, health. Context: your domain, your location, who trusts you. And Direction: what you'd do even on a bad day. Skills alone are the layer AI attacks first. The other four are your moat.",
+      "vo": "Then the Past and Status-quo agents turned my answers into a framework. Five layers. Skills: what you can do, tagged as automate, augment, or human-only. Traits: curiosity, resilience, judgement, agency. Capital: proof of work, network, money runway, health. Context: your domain, your location, who trusts you. And Direction: what you'd do even on a bad day. Skills alone are the layer AI attacks first. The other four are your moat.",
       "onscreen": "SKILLS · TRAITS · CAPITAL · CONTEXT · DIRECTION",
       "visual": "A five-layer stack builds bottom-up on the spoken word. Skills layer glows red ('AI attacks here first'), the other four turn green ('your moat').",
       "inspired": "R4"
@@ -76,9 +76,9 @@
       "name": "Options compete",
       "path": "Core",
       "framing": "Scoreboard",
-      "vo": "The Designer proposed six kinds of work an individual can do in the AI age: the agent boss who runs AI teams, the domain expert with AI superpowers, the AI implementer for small businesses, trust-and-verification roles, human-presence work like care, trades and coaching, and the one-person company. The Skeptic attacked each one. 'Solo builder' got hit hardest: everyone can build now, so building alone is not a moat. Distribution is.",
-      "onscreen": "6 ARCHETYPES · 1 SKEPTIC",
-      "visual": "Six archetype cards on a podium board; the Skeptic's axe strikes two of them with a one-line objection each. Reviewer scores appear as bars.",
+      "vo": "The Designer proposed six kinds of work an individual can do in the AI age: the agent boss who runs AI teams, the domain expert with AI superpowers, the AI implementer for small businesses, trust-and-verification roles, human-presence work like care, trades and coaching, and the one-person company. The Status-quo agent attacked each one, and the Future agent defended it. 'Solo builder' got hit hardest: everyone can build now, so building alone is not a moat. Distribution is.",
+      "onscreen": "6 ARCHETYPES · 1 DEBATE",
+      "visual": "Six archetype cards on a podium board; the Status-quo agent strikes two with a one-line objection each, the Future agent answers. Strategy agent scores appear as bars.",
       "inspired": "R5"
     },
     {

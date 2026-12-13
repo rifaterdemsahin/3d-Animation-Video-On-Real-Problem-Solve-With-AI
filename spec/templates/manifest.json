@@ -184,22 +184,6 @@
       "text": "{ key: 'okr', href: '/okr', title: '🎯 OKRs', score: 92, readiness: 'Ready', strengths: '3-minute delivery OKRs; one-click delete logs the l"
     },
     {
-      "file": "public/assets/script.js",
-      "line": 122,
-      "words": [
-        "skool"
-      ],
-      "text": "['free courses', 'free'], ['roadmap', 'roadmap'], ['mission', 'mission'], ['Skool link or community URL', 'skool'],"
-    },
-    {
-      "file": "public/assets/script.js",
-      "line": 132,
-      "words": [
-        "skool"
-      ],
-      "text": "const hasCta = last && /join|link|skool\\.com/i.test(`${last.vo} ${last.onscreen}`);"
-    },
-    {
       "file": "public/avatar.html",
       "line": 55,
       "words": [

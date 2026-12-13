@@ -254,7 +254,7 @@ function defaultCanva() {
 }
 
 function defaultMenu() {
-  return { order: {}, favorites: ['frames'], updatedAt: null };
+  return { order: {}, favorites: ['research', 'script'], updatedAt: null }; // start of a project: research and script
 }
 
 // Minimal, dependency-free PDF writer for the Canva direction brief (text-only, Helvetica).
