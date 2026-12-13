@@ -1,6 +1,6 @@
 {
   "name": "future-jobs-ai-age",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Workspace for the \"Future Jobs in the AI Age\" video. Created from the reusable video kit (kit v0.66.0).",
   "type": "module",
   "main": "server.mjs",

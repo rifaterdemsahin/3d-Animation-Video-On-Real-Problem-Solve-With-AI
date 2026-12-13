@@ -2,6 +2,11 @@
 
 All notable changes to the Future Jobs in the AI Age workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.2.2 · Focus totals and page links
+
+- Focus view ends with words, expected length (150 wpm, with 170/130 range), planned runtime and longest scene, plus the 💻 local and 🌐 Fly.io links.
+- Every page footer shows the 🌐 Fly.io link to the same page (`nav.js` `.foot-link`).
+
 ## 0.2.1 · Focus view documented in the spec
 
 - `spec/MASTER_SPEC.md` §20 (new): the `/script?view=focus` pattern: content, look, isolation filter that keeps feedback.js, select-to-annotate opt-in, Kokoro read, keys, done check, reuse. Feature-index row and §5 menu line added.

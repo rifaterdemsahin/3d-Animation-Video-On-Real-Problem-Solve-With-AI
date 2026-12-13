@@ -141,6 +141,8 @@
         #focus,#focus *{color:#000!important;border-color:#000!important}#focus .meta{color:#555!important}
         #focus .os{font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.06em;margin-top:10px}
         #focus.no-os .os{display:none}
+        #focus .end{margin-top:56px;padding-top:14px;border-top:2px solid #000;font:14px/1.7 system-ui,sans-serif}
+        #focus .end b{font-size:16px}
         #focus .rd{float:none;margin-left:10px;background:#fff;border:1px solid #000;border-radius:4px;padding:1px 8px;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;vertical-align:1px}
         #focus .rd:hover,#focus .bar button:hover{background:#000;color:#fff!important}
         #focus section.reading{outline:2px solid #000;outline-offset:10px}
@@ -160,12 +162,23 @@
         const vs = (d.versions || []).slice().sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
         const v = vs[vs.length - 1];
         if (!v) { root.innerHTML = '<p>No script saved yet.</p>'; return; }
-        const words = v.scenes.reduce((a, s) => a + String(s.vo || '').split(/\s+/).filter(Boolean).length, 0);
+        const wc = (t) => String(t || '').split(/\s+/).filter(Boolean).length;
+        const words = v.scenes.reduce((a, s) => a + wc(s.vo), 0);
+        const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+        const planned = (String((v.scenes[v.scenes.length - 1] || {}).time || '').split('-')[1] || '').trim();
+        const longest = v.scenes.map((s) => ({ id: s.id, n: wc(s.vo) })).sort((a, b) => b.n - a.n)[0] || { id: '–', n: 0 };
+        const LOCAL = 'http://localhost:8080', FLY = 'https://future-jobs-ai-age.fly.dev';
+        const here = location.pathname + location.search;
         root.innerHTML = `
           <div class="bar"><span class="kst" id="fKst"></span><button type="button" id="fReadAll" title="Read every scene with Kokoro">🔊 Read all</button><button type="button" id="fStop" title="Stop Kokoro">⏹ Stop</button><button type="button" id="fOs">On-screen text</button><button type="button" onclick="print()">Print</button><a href="/script">Exit (Esc)</a></div>
           <h1>${esc(v.label || 'Script')}</h1>
           <div class="meta">${v.scenes.length} scenes · ${words} words · ~${Math.round(words / 150)} min at 150 wpm · select any text to add a 💬 note · review all on <a href="/feedback">/feedback</a></div>
-          ${v.scenes.map((s, i) => `<section data-i="${i}" data-fb-section="✍️ Script · ${esc(s.id)} ${esc(s.name)}"><h2>${esc(s.id)} · ${esc(s.name)}${s.vo ? `<button type="button" class="rd" data-read="${i}" title="Read this scene with Kokoro">🔊 Read</button>` : ''} <span>${esc(s.time || '')}</span></h2><p>${esc(s.vo)}</p>${s.onscreen ? `<div class="os">ON SCREEN: ${esc(s.onscreen)}</div>` : ''}</section>`).join('')}`;
+          ${v.scenes.map((s, i) => `<section data-i="${i}" data-fb-section="✍️ Script · ${esc(s.id)} ${esc(s.name)}"><h2>${esc(s.id)} · ${esc(s.name)}${s.vo ? `<button type="button" class="rd" data-read="${i}" title="Read this scene with Kokoro">🔊 Read</button>` : ''} <span>${esc(s.time || '')}</span></h2><p>${esc(s.vo)}</p>${s.onscreen ? `<div class="os">ON SCREEN: ${esc(s.onscreen)}</div>` : ''}</section>`).join('')}
+          <div class="end" data-fb-section="✍️ Script · totals">
+            <b>${words.toLocaleString()} words · expected length ${mmss(words / 150 * 60)}</b> at 150 wpm (${mmss(words / 170 * 60)} at 170 · ${mmss(words / 130 * 60)} at 130)<br>
+            ${planned ? `Planned runtime from the scene timings: ${esc(planned)} · ` : ''}${v.scenes.length} scenes · longest voiceover: ${esc(longest.id)} (${longest.n} words)<br>
+            💻 Local: <a href="${LOCAL}${here}">${LOCAL.replace(/^https?:\/\//, '')}${here}</a> · 🌐 Fly.io: <a href="${FLY}${here}" target="_blank" rel="noopener">${FLY.replace(/^https:\/\//, '')}${here}</a>
+          </div>`;
         document.getElementById('fOs').onclick = () => root.classList.toggle('no-os');
         // 🔊 Kokoro read buttons (kokoro.js, loaded by nav.js): one per scene + Read all / Stop.
         const kst = document.getElementById('fKst');

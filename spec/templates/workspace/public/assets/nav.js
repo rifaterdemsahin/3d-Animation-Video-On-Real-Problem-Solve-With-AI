@@ -336,6 +336,15 @@
     if (!meta) { meta = document.createElement('span'); meta.className = 'foot-meta'; foot.appendChild(meta); }
     const v0 = document.querySelector('meta[name="app-version"]')?.content || '';
     if (v0) meta.textContent = `App v${v0}`;
+    // 🌐 The hosted (Fly.io) link for this page, on every page (the focus view adds the local link too).
+    if (!foot.querySelector('.foot-link')) {
+      const FLY = 'https://{{APP_NAME}}.fly.dev';
+      const here = location.pathname + location.search;
+      const link = document.createElement('span');
+      link.className = 'foot-link';
+      link.innerHTML = ` · 🌐 <a href="${FLY}${here}" target="_blank" rel="noopener">${FLY.replace(/^https:\/\//, '')}${here}</a>`;
+      foot.appendChild(link);
+    }
     fetch('/api/version', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
       const local = d.fly === false || d.host === 'localhost';
       const when = d.deployedAt ? new Date(d.deployedAt) : null;
