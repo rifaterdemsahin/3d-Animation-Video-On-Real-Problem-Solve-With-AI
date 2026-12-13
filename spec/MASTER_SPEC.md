@@ -60,6 +60,7 @@
 | Paid-account checks on `/prerequisites` (cloud invoice link) | §8 | `public/prerequisites.html` | v0.61.3 |
 | Final voice swap: any TTS that writes the `<ID>.mp3` + `<ID>.words.json` contract (fal.ai ElevenLabs for the final cut) | §6 | `public/video/assets/audio/` | v0.62 |
 | Vertical Short from the final render (v2 `cards`: only voice-over items, hook first, CTA end card; vertical thumbnail) + `🚀 Publish` menu group (`/videos`, `/short`) | §5, §6.1 | `tools/render/make-short.mjs`, `spec/shorts/<id>.json`, `public/short.html`, `public/video/shorts/` | v0.64 |
+| Script **focus view**: black-and-white reading view of the latest script, select-to-annotate kept, 🔊 Read per scene, print | §20 | `public/script.html` (`?view=focus` block), `feedback.js` opt-in (`data-feedback`, `data-fb-section`), `kokoro.js` | v0.1–v0.2 |
 | `❓ Why` page: rationale + weighted planned/actual score; final spec snapshot (`npm run spec:snapshot`) | §18 | `public/why.html`, `/api/why`, `tools/spec/snapshot.mjs`, `spec-releases/`, `public/data/spec-releases.json` | v0.63 |
 
 **Portable index:** [`spec/REUSABLE_PATTERNS.md`](REUSABLE_PATTERNS.md) is the consolidated, scanned catalogue of every reusable part (files, API contract, reuse steps); update it when a pattern is added or changed.
@@ -187,7 +188,7 @@ Every video workspace follows this layout so `spec/` and `tools/` are 100% porta
 
 The top menu (`public/assets/nav.js`) is organized into **5 logical groups**:
 
-1. **✍️ Plan & Script**: `🏠 About` (`/about`, same page as `/`) · `❓ Why` (`/why`, rationale + go/no-go score, §18) · `🎯 OKRs` (`/okr`, delete any line to feedback) · `✳️ Strategy` (`/strategy`, pre-production go-ahead) · `💡 Script inspiration` (`/inspiration`, side-by-side editor with autosave + sync) · `✍️ Script` (`/script`) · `🎞️ Screenplay` (`/script?view=play`, scene notes + 🔊) · `🎨 Design` (`/design`) · `🎥 Shotlist` (`/shotlist`) · `🆚 Competitor` (`/competitor`) · `🔀 Changes` (`/changes`) · `🗨️ Feedback hub` (`/feedback`) · `🔎 Research` (`/research`) · `🗂️ Kanban` (`/kanban`) · `🧭 Menu manager` (`/menu`) · `📄 Canva` (`/canva`, import/export the Canva PDF + direction)
+1. **✍️ Plan & Script**: `🏠 About` (`/about`, same page as `/`) · `❓ Why` (`/why`, rationale + go/no-go score, §18) · `🎯 OKRs` (`/okr`, delete any line to feedback) · `✳️ Strategy` (`/strategy`, pre-production go-ahead) · `💡 Script inspiration` (`/inspiration`, side-by-side editor with autosave + sync) · `✍️ Script` (`/script`) · `🎞️ Screenplay` (`/script?view=play`, scene notes + 🔊) · `🖖 Focus view` (`/script?view=focus`, black-and-white script only, select-to-annotate + 🔊, §20) · `🎨 Design` (`/design`) · `🎥 Shotlist` (`/shotlist`) · `🆚 Competitor` (`/competitor`) · `🔀 Changes` (`/changes`) · `🗨️ Feedback hub` (`/feedback`) · `🔎 Research` (`/research`) · `🗂️ Kanban` (`/kanban`) · `🧭 Menu manager` (`/menu`) · `📄 Canva` (`/canva`, import/export the Canva PDF + direction)
 2. **🎬 Previs & B-roll**: `🎞️ Storyboard` (`/storyboard`) · `🖼️ Format` (`/format`) · `🎞️ B-roll` (`/broll`) · `🎬 Previs` (`/previs`) · `🧑‍🎤 Avatar` (`/avatar`)
 3. **▶️ Video & Review**: `🖼️ Frames` (`/frames`) · `📝 Review` (`/review`) · `▶️ Player` (`/player`) · `🎭 Critic & EDL` (`/critic`) · `💡 Recommendations` (`/recommendations`) · `🤖 AI Studio` (`/ai-studio-feedback`)
 4. **🚀 Publish**: `📺 YouTube Publish` (`/videos`: title, chaptered description, thumbnail, embed) · `📱 Short` (`/short`: the vertical Short, its copyable title/description and segments, §6.1). Every page that prepares an upload lives here; entering the `publish` workflow stage pins `/videos` to ⭐ Favorites.
@@ -487,6 +488,19 @@ Every video starts by answering **why build it** and ends by **freezing the kit 
 - It refuses to overwrite an existing snapshot unless `--force`; bump the version first.
 - Workflow: the `publish` stage carries `spec-snapshot` and `why-actual` tasks; the `script` stage starts with the `why` task.
 - **To reuse:** nothing to adapt; rewrite `defaultWhy()` for the new story.
+
+## 20. Script focus view (reusable pattern)
+
+**`/script?view=focus`** is a distraction-free, black-and-white reading view of the script: for reading aloud, rehearsing, printing and line-level review. Linked as **🖖 Focus view** from the `/script` toolbar and the screenplay view.
+
+- **Content:** the **latest saved version** from `GET /api/scripts?doc=ours` (sorted by `createdAt`). Per scene: `ID · name` heading with the time on the right, then the voiceover. A meta line gives scenes · words · minutes at 150 wpm. On-screen text is hidden by default; **On-screen text** toggles it (`?onscreen=1` starts with it shown).
+- **Look:** white page, black serif body (Georgia 20px/1.7, 760px column), small uppercase sans headings with a black rule. Every colour inside `#focus` is forced to black (`#focus,#focus *{color:#000!important}`) so site colours never leak in. `@media print` drops the buttons and the reading outline.
+- **Isolation without losing tools:** the view adds `body.focus` and hides every other body child with `body.focus>*:not(#focus):not([id^=duetFb])`, which **keeps feedback.js's popup, dock, panel, overlay and toast** (all `duetFb*` ids). Any new page-level helper that must survive the focus view needs an id that passes this filter.
+- **Highlight and review:** `#focus` carries `data-feedback="Focus view"` (opt-in for select-to-annotate outside `<main>`), and each scene `<section>` carries `data-fb-section="✍️ Script · <ID> <name>"`, so a note's section reads `✍️ Script · S3 The test case… › Focus view`. Notes go to `/api/page-feedback` and are reviewed on `/feedback` like any other.
+- **Listen:** 🔊 Read per scene and 🔊 Read all / ⏹ Stop in the top bar through `KokoroCtl` (see §17): the scene being read is outlined and scrolled to centre; clicking 🔊 Read again stops it.
+- **Keys:** `Esc` returns to `/script`.
+- **Done check:** open `/script?view=focus`, confirm black-only text, select a phrase → **💬 Feedback on this** appears and the 💬 dock is visible, print preview shows no buttons.
+- **To reuse:** nothing to adapt; it reads whatever `doc=ours` holds. Keep the `duetFb` filter if feedback.js ids change.
 
 ---
 

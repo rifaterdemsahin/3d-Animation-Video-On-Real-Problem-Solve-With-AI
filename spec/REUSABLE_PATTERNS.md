@@ -67,7 +67,10 @@ next video. Section references are to [`MASTER_SPEC.md`](MASTER_SPEC.md).
 `/kanban` (drag-and-drop board), `/strategy` (pre-production go-ahead + copyable brief), `/okr`
 (delete a line → feedback), `/menu` (nav order, favorites preserved), `/changes` (curated log +
 live versions/activity), `/feedback` (text-selection annotations + bulk prompt), `/workflow`
-(stepper, do-next, reminders), `/script?view=play` (scene notes + Kokoro listen), `/why`
+(stepper, do-next, reminders), `/script?view=play` (scene notes + Kokoro listen), `/script?view=focus`
+(black-and-white reading view of the latest script; hides everything but `#focus` and the `duetFb*`
+feedback elements, opts in to select-to-annotate with `data-feedback`/`data-fb-section`, 🔊 Read per
+scene, print-clean; MASTER_SPEC §20), `/why`
 (rationale + weighted planned/actual go/no-go score via `/api/why`, MASTER_SPEC §18). All follow the
 same shape: static HTML → small JSON API → store state → activity entry. See §16 and §12;
 `critic.js` supplies the scores and `nav.js` the % pills.
