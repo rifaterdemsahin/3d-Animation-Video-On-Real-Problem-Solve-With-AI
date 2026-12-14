@@ -64,6 +64,8 @@
 | `🔁 Retro` after the ad ends: performance (organic + paid) vs the Why goals, guided questions, tagged learnings, verdict, copyable AI-analysis prompt | §6.3 | `public/retro.html`, `/api/retro`, `defaultRetro()` | v0.3.0 |
 | 🔎 Research top menu group + collapsible left side menu on every page | §5 | `public/assets/nav.js` (`groups`, `mountSideNav`), `public/assets/site.css` | v0.4.0 |
 | `❔ Questions` page: three columns: questions (starters generated from the script, status, answers, AI prompt) · infographics · the current script | §16.1 | `public/questions.html`, `/api/questions`, `sanitizeQuestions()` | v0.4.0 |
+| `😀 Emojis` page: emoji dictionary (one concept = one emoji) + usage across plan, script and menu + consistency check | §16.2 | `public/emojis.html`, `/api/emojis`, `sanitizeEmojis()`, `defaultEmojis()` | v0.5.0 |
+| `💸 Cost` ledger: 📣 ads (live from `/api/ads`) · ⏳ time · 🎨 AI generation · 🤖 AI subscriptions · 🏗️ infrastructure | §18.1 | `public/cost.html`, `/api/cost`, `sanitizeCost()`, `defaultCost()` | v0.5.0 |
 | Script **focus view**: black-and-white reading view of the latest script, select-to-annotate kept, 🔊 Read per scene, print | §20 | `public/script.html` (`?view=focus` block), `feedback.js` opt-in (`data-feedback`, `data-fb-section`), `kokoro.js` | v0.1–v0.2 |
 | `❓ Why` page: rationale + weighted planned/actual score; final spec snapshot (`npm run spec:snapshot`) | §18 | `public/why.html`, `/api/why`, `tools/spec/snapshot.mjs`, `spec-releases/`, `public/data/spec-releases.json` | v0.63 |
 
@@ -159,6 +161,8 @@ Every video workspace follows this layout so `spec/` and `tools/` are 100% porta
 | `/api/ads/prereqs` | POST | Tick a manual ads step `{id, done}` (id in `ADS_MANUAL`); returns the new status | §6.2 |
 | `/api/retro` | GET, POST | Retro `{video, publishedAt, adStart, adEnd, reviewedAt, metrics:{views, watchHours, avgViewPct, avgViewSec, impressions, ctrPct, subscribers, likes, comments, shares, communityJoins, communityPosts, baselineViews}, answers:{<question id>:text}, learnings:[{id,text,tag,keep}], verdict: scale|iterate|stop}`; GET adds `questions`, live `ads` (+estimate) and `why` totals | §6.3 |
 | `/api/questions` | GET, POST | Script questions `{items:[{id, scene: S<n>|all, kind: claim|viewer|story|honesty|visual|own, text, answer, status: open|answered|parked, createdAt}]}` (≤300, text ≤800, answer ≤4000) | §16.1 |
+| `/api/emojis` | GET, POST | Emoji dictionary `{items:[{id, emoji, word, note}]}` (≤200, emoji ≤16, word ≤40, note ≤200; seeds in `defaultEmojis()`) | §16.2 |
+| `/api/cost` | GET, POST | Cost ledger `{hourlyRate, gbpToUsd, lines:[{id, cat: time|aigen|subs|infra, name, qty, amount, currency: USD|GBP, share 0–100, status: estimate|actual, note}]}` (≤200 lines); GET adds `ads {currency, totalCap, spend, campaignName}` from `/api/ads` | §18.1 |
 | `/api/strategy` | GET, POST | Pre-production items `{id,title,detail,note,status}` + `brief` | §16 |
 | `/api/okr` | GET, POST | `{ hidden: [lineIds] }` for deleted OKR lines (deletes also log feedback) | §16 |
 | `/api/kokoro/start`, `/api/kokoro/restart` | POST | Local-only: start/restart the container (501 on Fly) | §17 |
@@ -198,7 +202,7 @@ Every video workspace follows this layout so `spec/` and `tools/` are 100% porta
 
 The top menu (`public/assets/nav.js`) is organized into **6 logical groups**, mirrored by a **collapsible left side menu**:
 
-1. **✍️ Plan & Script**: `🏠 About` (`/about`, same page as `/`) · `❓ Why` (`/why`, rationale + go/no-go score, §18) · `🎯 OKRs` (`/okr`, delete any line to feedback) · `✳️ Strategy` (`/strategy`, pre-production go-ahead) · `✍️ Script` (`/script`) · `🎞️ Screenplay` (`/script?view=play`, scene notes + 🔊) · `🖖 Focus view` (`/script?view=focus`, black-and-white script only, select-to-annotate + 🔊, §20) · `🎨 Design` (`/design`) · `🎥 Shotlist` (`/shotlist`) · `🔀 Changes` (`/changes`) · `🗨️ Feedback hub` (`/feedback`) · `🗂️ Kanban` (`/kanban`) · `🧭 Menu manager` (`/menu`) · `📄 Canva` (`/canva`, import/export the Canva PDF + direction)
+1. **✍️ Plan & Script**: `🏠 About` (`/about`, same page as `/`) · `❓ Why` (`/why`, rationale + go/no-go score, §18) · `🎯 OKRs` (`/okr`, delete any line to feedback) · `✳️ Strategy` (`/strategy`, pre-production go-ahead) · `✍️ Script` (`/script`) · `🎞️ Screenplay` (`/script?view=play`, scene notes + 🔊) · `🖖 Focus view` (`/script?view=focus`, black-and-white script only, select-to-annotate + 🔊, §20) · `🎨 Design` (`/design`) · `😀 Emojis` (`/emojis`: emoji dictionary + consistency check; §16.2) · `🎥 Shotlist` (`/shotlist`) · `🔀 Changes` (`/changes`) · `🗨️ Feedback hub` (`/feedback`) · `🗂️ Kanban` (`/kanban`) · `🧭 Menu manager` (`/menu`) · `📄 Canva` (`/canva`, import/export the Canva PDF + direction)
 2. **🔎 Research**: `🔎 Research` (`/research`) · `❔ Questions` (`/questions`: ask about the current script, infographics, the script; §16.1) · `🧭 Framework` (`/framework`) · `🆚 Competitor` (`/competitor`) · `💡 Script inspiration` (`/inspiration`, side-by-side editor with autosave + sync)
 3. **🎬 Previs & B-roll**: `🎞️ Storyboard` (`/storyboard`) · `🖼️ Format` (`/format`) · `🎞️ B-roll` (`/broll`) · `🎬 Previs` (`/previs`) · `🧑‍🎤 Avatar` (`/avatar`)
 4. **▶️ Video & Review**: `🖼️ Frames` (`/frames`) · `📝 Review` (`/review`) · `▶️ Player` (`/player`) · `🎭 Critic & EDL` (`/critic`) · `💡 Recommendations` (`/recommendations`) · `🤖 AI Studio` (`/ai-studio-feedback`)
@@ -510,6 +514,16 @@ Saves are quiet autosaves (600 ms debounce, read-back verify) to `/api/questions
 
 ---
 
+### 16.2 Emojis page: one concept = one emoji (reusable pattern, v0.5.0)
+
+`/emojis` (✍️ Plan & Script, after 🎨 Design) backs the show-not-tell rule (§6): every on-screen word starts with an emoji, so the same idea must get the same emoji everywhere.
+
+1. **📖 Dictionary:** emoji · concept · meaning rows, editable inline, quiet verified autosave to `/api/emojis` (store key `emojis`; seeds in `defaultEmojis()`), filter, 📋 markdown. Clicking an emoji copies it.
+2. **⚠️ Consistency check (computed, never stored):** one emoji standing for 3+ words; one word pictured with several emojis; dictionary vs plan/script mismatches; duplicate emojis in the dictionary; menu pages sharing an emoji; on-screen strings in `spec/animation/plan.json` (fx `labels`, `text`, `caption`, `items`) with no emoji.
+3. **🎬 Emojis on screen:** every emoji in the animation plan, the latest script version and the menu, with its count, the words after it and its sources (filter chips).
+
+The page edits only the dictionary; fixes go into the source files. Reuse: copy `public/emojis.html` + the two routes, change the seeds.
+
 ## 17. Kokoro listening, diagnostics and the Mac tunnel (reusable pattern)
 
 - **`public/assets/kokoro.js`** (loaded by `nav.js`): wraps `/api/kokoro/speak` with a blob cache (40 entries), stop, queueing by await and a `kokoro-state` event (`synth|playing|idle|error`). Exposes `KokoroCtl.speak(text,{voice,speed,label})`, `.stop()`, `.status()`, `.isSpeaking(label)`.
@@ -542,6 +556,19 @@ Every video starts by answering **why build it** and ends by **freezing the kit 
 - It refuses to overwrite an existing snapshot unless `--force`; bump the version first.
 - Workflow: the `publish` stage carries `spec-snapshot` and `why-actual` tasks; the `script` stage starts with the `why` task.
 - **To reuse:** nothing to adapt; rewrite `defaultWhy()` for the new story.
+
+### 18.1 Cost ledger: five kinds of cost (reusable pattern, v0.5.0)
+
+`/cost` (📐 Spec & Ops) answers "what did this video really cost?" so the retro and the next Why score use real numbers.
+
+- **📣 Ad cost:** read live from `/api/ads` (the spend typed in after the run; before that the cap counts as the estimate). Never typed twice.
+- **⏳ Time cost:** hours per stage × one hourly rate.
+- **🎨 AI generation cost:** pay-per-run APIs (DeepInfra, fal.ai, …): runs × price per run. Local models are $0. The $2.00 cap and dry-run rule still apply.
+- **🤖 AI usage cost (subscriptions):** monthly plans: price × months × share of that time spent on this video.
+- **🏗️ Infrastructure cost:** hosting, volumes, storage, domains: monthly price × months.
+- Totals in USD; GBP lines convert at an editable `gbpToUsd` rate (ESTIMATED). Each line is 🟠 estimate until marked ✅ actual from a bill. Unknown amounts stay 0 with `[CONFIRM]`, never invented.
+- KPI cards per category + a stacked share bar; inline editing with quiet verified autosave to `/api/cost` (store key `cost`, seeds in `defaultCost()`); 📋 markdown export.
+- **To reuse:** keep the categories, rewrite the seed lines in `defaultCost()`.
 
 ## 20. Script focus view (reusable pattern)
 

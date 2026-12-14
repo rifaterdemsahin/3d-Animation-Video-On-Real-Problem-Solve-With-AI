@@ -2,6 +2,11 @@
 
 All notable changes to the Future Jobs in the AI Age workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.5.0 · 😀 Emojis page and a five-category 💸 Cost ledger
+
+- **😀 Emojis (`/emojis`, `/api/emojis`, MASTER_SPEC §16.2):** new ✍️ Plan & Script page after 🎨 Design: an emoji dictionary (one concept = one emoji, autosaved, click to copy, markdown), every emoji used in the animation plan, script and menu, and a consistency check (one emoji many words, one word many emojis, dictionary mismatches, shared menu emojis, on-screen strings without an emoji).
+- **💸 Cost rebuilt (`/cost`, `/api/cost`, MASTER_SPEC §18.1):** 📣 ad cost (live from `/ads`), ⏳ time cost (hours × rate), 🎨 AI generation cost, 🤖 AI usage cost (subscriptions: price × months × share) and 🏗️ infrastructure cost, with KPI cards, a share bar, estimate vs actual, GBP→USD and a markdown export. Replaces the static ledger left over from the template.
+
 ## 0.4.0 · 🔎 Research menu, left side menu and ❔ Questions
 
 - **🔎 Research top menu:** Research, ❔ Questions, Framework, Competitor and Script inspiration moved out of ✍️ Plan & Script into their own group.

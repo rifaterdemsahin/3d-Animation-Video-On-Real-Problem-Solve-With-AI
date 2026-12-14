@@ -44,7 +44,7 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'framework', 'ads', 'ads-runbook', 'retro', 'questions']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -471,6 +471,83 @@ function sanitizeRetro(body) {
 // ---------- Script questions (/questions, spec §16.1) ----------
 // Questions the owner asks about the current script, pinned to a scene. The page suggests starters
 // from the script itself; answers are typed by the owner (or pasted back from an AI).
+// ---------- Cost ledger (/cost, spec §18.1) ----------
+// Five categories: ad (live from /api/ads, never typed twice), time (hours × hourly rate),
+// AI generation (per-run API spend), AI subscriptions (monthly price × months × share used for this video)
+// and infrastructure (hosting, storage, domains). Unknown amounts stay 0 with a [CONFIRM] note; nothing is invented.
+const COST_CATS = ['time', 'aigen', 'subs', 'infra'];
+function defaultCost() {
+  const L = (cat, name, o = {}) => ({ id: randomUUID().slice(0, 8), cat, name, qty: 1, amount: 0, currency: 'USD', share: 100, status: 'estimate', note: '', ...o });
+  return {
+    hourlyRate: 0,
+    gbpToUsd: 1.27,
+    lines: [
+      L('time', '🔎 Research & script', { qty: 0, note: 'Your hours [CONFIRM]' }),
+      L('time', '🎞️ Storyboard & previs', { qty: 0, note: 'Your hours [CONFIRM]' }),
+      L('time', '🔊 Voice, render & edit', { qty: 0, note: 'Your hours [CONFIRM]' }),
+      L('time', '🚀 Publish, ads & retro', { qty: 0, note: 'Your hours [CONFIRM]' }),
+      L('aigen', '🖼️ DeepInfra FLUX-1-schnell previs stills', { qty: 6, amount: 0.01, status: 'actual', note: '6 stills ≈ $0.01 each (previs.py ledger)' }),
+      L('aigen', '🎨 fal.ai reference images', { qty: 0, amount: 0, note: 'tools/fal — enter runs [CONFIRM]' }),
+      L('aigen', '💻 Local mflux + Kokoro TTS', { qty: 1, amount: 0, status: 'actual', note: 'Runs on the Mac: $0' }),
+      L('subs', '🤖 Claude subscription', { qty: 1, share: 25, note: 'Monthly price [CONFIRM] · share of the month used for this video' }),
+      L('subs', '🧩 Other AI tools (Canva, etc.)', { qty: 1, share: 0, note: 'Monthly price [CONFIRM]' }),
+      L('infra', '🛫 Fly.io app {{APP_NAME}}', { qty: 1, amount: 0, note: 'Auto-stops when idle; check the Fly bill [CONFIRM]' }),
+      L('infra', '💾 Fly volume (1 GB)', { qty: 1, amount: 0, note: '[CONFIRM] on the Fly bill' }),
+      L('infra', '🐙 GitHub repo', { qty: 1, amount: 0, status: 'actual', note: 'Free plan' }),
+    ],
+    updatedAt: null,
+  };
+}
+
+function sanitizeCost(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+  const num = (v, min, max, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n * 1000) / 1000)) : d; };
+  return {
+    hourlyRate: num(b.hourlyRate, 0, 10000, 0),
+    gbpToUsd: num(b.gbpToUsd, 0.1, 10, 1.27),
+    lines: (Array.isArray(b.lines) ? b.lines : []).slice(0, 200).map((l) => ({
+      id: l && l.id && /^[\w-]{1,40}$/.test(String(l.id)) ? String(l.id) : randomUUID().slice(0, 8),
+      cat: COST_CATS.includes(l && l.cat) ? l.cat : 'aigen',
+      name: str(l && l.name, 120),
+      qty: num(l && l.qty, 0, 100000, 0),
+      amount: num(l && l.amount, 0, 100000, 0),
+      currency: (l && l.currency) === 'GBP' ? 'GBP' : 'USD',
+      share: num(l && l.share, 0, 100, 100),
+      status: (l && l.status) === 'actual' ? 'actual' : 'estimate',
+      note: str(l && l.note, 300),
+    })).filter((l) => l.name),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+// ---------- Emoji dictionary (/emojis, spec §16.2) ----------
+// One concept = one emoji across slides, Shorts, thumbnails and the menu (show, not tell).
+function defaultEmojis() {
+  const rows = [
+    ['🤖', 'AI', 'any AI system or model'], ['💼', 'job', 'a job or role'], ['🧠', 'skill', 'a learnable skill'],
+    ['🧬', 'trait', 'a personal trait (not trained)'], ['📈', 'growth', 'demand rising'], ['📉', 'decline', 'demand falling'],
+    ['🎓', 'reskilling', 'learning a new skill'], ['🛠️', 'tool', 'a tool you use'], ['🎯', 'goal', 'an aim or target'],
+    ['⚠️', 'risk', 'a job at risk'], ['🧑‍🤝‍🧑', 'people', 'humans, teams, community'], ['💸', 'money', 'pay or cost'],
+    ['⏳', 'time', 'time or timeline'], ['🔎', 'research', 'a sourced fact'], ['✅', 'check', 'done / verified'],
+  ];
+  return { items: rows.map(([emoji, word, note], i) => ({ id: `e${i + 1}`, emoji, word, note })), updatedAt: null };
+}
+
+function sanitizeEmojis(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+  return {
+    items: (Array.isArray(b.items) ? b.items : []).slice(0, 200).map((e) => ({
+      id: e && e.id && /^[\w-]{1,40}$/.test(String(e.id)) ? String(e.id) : randomUUID().slice(0, 8),
+      emoji: str(e && e.emoji, 16),
+      word: str(e && e.word, 40),
+      note: str(e && e.note, 200),
+    })).filter((e) => e.emoji && e.word),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 function sanitizeQuestions(body) {
   const b = body && typeof body === 'object' ? body : {};
   const str = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, max);
@@ -1739,6 +1816,49 @@ const server = createServer(async (req, res) => {
       store.activity = store.activity.slice(-300);
       await writeStore(store);
       return send(res, 200, { ...store.questions, label: 'questions' });
+    }
+
+    // ---------- Cost ledger (/cost, spec §18.1) ----------
+    if (path === '/api/cost' && req.method === 'GET') {
+      const store = await readStore();
+      const ads = store.ads || defaultAds();
+      return send(res, 200, { ...(store.cost || defaultCost()), ads: { currency: ads.currency, totalCap: ads.totalCap, spend: ads.results ? ads.results.spend : null, campaignName: ads.campaignName } });
+    }
+
+    if (path === '/api/cost' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 128 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const store = await readStore();
+      store.cost = sanitizeCost(body);
+      store.activity.push({ id: randomUUID(), at: store.cost.updatedAt, action: 'cost', detail: `cost ledger: ${store.cost.lines.length} lines` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.cost, label: 'cost ledger' });
+    }
+
+    // ---------- Emoji dictionary (/emojis, spec §16.2) ----------
+    if (path === '/api/emojis' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, store.emojis || defaultEmojis());
+    }
+
+    if (path === '/api/emojis' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 64 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const store = await readStore();
+      store.emojis = sanitizeEmojis(body);
+      store.activity.push({ id: randomUUID(), at: store.emojis.updatedAt, action: 'emojis', detail: `emoji dictionary: ${store.emojis.items.length} entries` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.emojis, label: 'emoji dictionary' });
     }
 
     // ---------- Retro (/retro, spec §6.3) ----------
