@@ -66,6 +66,7 @@
 | `❔ Questions` page: three columns: questions (starters generated from the script, status, answers, AI prompt) · infographics · the current script | §16.1 | `public/questions.html`, `/api/questions`, `sanitizeQuestions()` | v0.4.0 |
 | `😀 Emojis` page: emoji dictionary (one concept = one emoji) + usage across plan, script and menu + consistency check | §16.2 | `public/emojis.html`, `/api/emojis`, `sanitizeEmojis()`, `defaultEmojis()` | v0.5.0 |
 | `💸 Cost` ledger: 📣 ads (live from `/api/ads`) · ⏳ time · 🎨 AI generation · 🤖 AI subscriptions · 🏗️ infrastructure | §18.1 | `public/cost.html`, `/api/cost`, `sanitizeCost()`, `defaultCost()` | v0.5.0 |
+| `📄 Export PDF` on every page (print dialog → Save as PDF, light print theme, overlays hidden, dated file name) | §5.1 | `public/assets/nav.js` `mountPdfExport()`, `public/assets/site.css` `@media print` | v0.6.0 |
 | Script **focus view**: black-and-white reading view of the latest script, select-to-annotate kept, 🔊 Read per scene, print | §20 | `public/script.html` (`?view=focus` block), `feedback.js` opt-in (`data-feedback`, `data-fb-section`), `kokoro.js` | v0.1–v0.2 |
 | `❓ Why` page: rationale + weighted planned/actual score; final spec snapshot (`npm run spec:snapshot`) | §18 | `public/why.html`, `/api/why`, `tools/spec/snapshot.mjs`, `spec-releases/`, `public/data/spec-releases.json` | v0.63 |
 
@@ -212,6 +213,15 @@ The top menu (`public/assets/nav.js`) is organized into **6 logical groups**, mi
 **Left side menu (v0.4.0, `mountSideNav()` in `nav.js`, CSS in `site.css`):** a fixed vertical menu on every page with the same groups and items. ☰ (or the `\` key) collapses it to a 46 px rail; each group header folds open/closed. State lives in `localStorage` (`duet-side` = open|closed, default open at ≥1200 px; `duet-side-groups` per group, default: only the active group open). The body gets `side-open`/`side-closed` padding; the focus view and print hide it; the 💬 dock and bell toast move beside it. Saved `/menu` order applies to both menus (`applyMenuOrder`). A group added to `groups` appears in both.
 
 The nav bar also carries, on every page: the **⭐ Favorites** group (starred pages, `frames` by default), the **Script vN / App vX** pills, **📍 Here** (the marked page, `/api/current-page`), **📌 Mark current**, the **🔔 workflow bell** (§12), the **Critic slide strip** (§6), and percentage pills from the critic scores (§16). Every menu item has a **☆/⭐ star toggle**; stars save through `POST /api/menu {favorites}` without following the link. On any page, select text for a 💬 annotation and use the **💬 Feedback** dock to collect all open items as one prompt (`/feedback` manages them). `nav.js` also injects `bell.js`, `critic.js`, `feedback.js` and `kokoro.js`, so every page gets reminders, scoring, feedback and TTS without per-page code. Every page **footer** ends with `App vX · deployed <time> · machine N` and a **🌐 Fly.io link to the same page** (`.foot-link` in `nav.js`; set the Fly base there for a new app) (local servers say “local server”), read from `/api/version`; the deploy stamp is persisted in the store so an auto stop/start does not look like a deploy. To add a page: create `public/<name>.html`, then register it in `CLEAN_PAGES`, `nav.js` and `critic.js` (§10).
+
+### 5.1 📄 Export PDF on every page (reusable pattern, v0.6.0)
+
+Every page's top bar has **📄 Export PDF** (`mountPdfExport()` in `nav.js`). It opens the browser print dialog → **Save as PDF**; no server, library or headless browser is involved, so it works on Fly.io and locally alike.
+- **Light print theme** (`@media print` in `site.css`): the palette variables switch to ink-friendly light values, colours print exactly (bars, heat strips), cards and tables avoid page breaks, scroll panes (e.g. the `/questions` columns) expand to full height.
+- **Hidden in the PDF:** top bar, left side menu, readiness strip, 💬 dock, 🔔 bell, toolbar buttons and every other fixed overlay (marked `.pdf-hide` on `beforeprint`, cleared on `afterprint`). Inputs print as boxes with their values.
+- **File name:** the title gets ` · YYYY-MM-DD` while printing, so the saved file is `<page> · <date>.pdf`.
+- `beforeprint`/`afterprint` also handle Cmd/Ctrl+P. Pages with their own print layout (`/previs` sheets, `/shotlist`, the script focus view, `/canva` and `/frames` server PDFs) keep it.
+- **To reuse:** nothing to adapt; a new page gets the button from `nav.js`. A page that needs a special layout adds its own `@media print` rules.
 
 ---
 

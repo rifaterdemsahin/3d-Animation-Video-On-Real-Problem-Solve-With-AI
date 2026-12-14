@@ -111,8 +111,33 @@
       ${groupHtml}
       <a class="link" id="whereNowPill" href="/review" title="Jump to the marked current workflow page" style="border-color:var(--ok);color:var(--ok);font-size:12px">📍 Here: …</a>
       <button type="button" class="nav-drop-btn" id="markHereBtn" title="Mark this page as your current workflow step" style="border-color:var(--line);font-size:12px">📌 Mark current</button>
+      <button type="button" class="nav-drop-btn" id="pdfExportBtn" title="Export this page as a PDF (print dialog → Save as PDF)" style="border-color:var(--line);font-size:12px">📄 Export PDF</button>
       <a class="link" href="{{SOURCE_URL}}" target="_blank" rel="noopener">Source video ↗</a>
     </div></header>`;
+
+  // ---------- 📄 Export PDF (spec §5.1) ----------
+  // Every page: the browser's print dialog → "Save as PDF", with the light print theme in site.css.
+  // Menus, overlays and fixed popups are hidden; scroll panes expand; the file is named
+  // "<page title> · <YYYY-MM-DD>". beforeprint/afterprint also cover Cmd/Ctrl+P.
+  (function mountPdfExport() {
+    let savedTitle = null;
+    window.addEventListener('beforeprint', () => {
+      document.body.classList.add('pdf-export');
+      document.querySelectorAll('body *').forEach((el) => {
+        if (el.closest('main') || el.closest('footer')) return;
+        if (getComputedStyle(el).position === 'fixed') el.classList.add('pdf-hide');
+      });
+      savedTitle = document.title;
+      document.title = `${document.title.replace(/\s*·\s*\d{4}-\d{2}-\d{2}$/, '')} · ${new Date().toISOString().slice(0, 10)}`;
+    });
+    window.addEventListener('afterprint', () => {
+      document.body.classList.remove('pdf-export');
+      document.querySelectorAll('.pdf-hide').forEach((el) => el.classList.remove('pdf-hide'));
+      if (savedTitle !== null) document.title = savedTitle;
+    });
+    const btn = document.getElementById('pdfExportBtn');
+    if (btn) btn.addEventListener('click', () => { document.querySelectorAll('.nav-group.open').forEach((g) => g.classList.remove('open')); window.print(); });
+  })();
 
 
   // ---- Left vertical menu (spec §5): the same groups, collapsible per group and as a whole. ----

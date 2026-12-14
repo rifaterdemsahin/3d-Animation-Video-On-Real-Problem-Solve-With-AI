@@ -130,3 +130,22 @@ body.focus { padding-left: 0 !important; }
 body.side-open #duetFbDock, body.side-open .bell-toast { left: 250px !important; }
 body.side-closed #duetFbDock, body.side-closed .bell-toast { left: 62px !important; }
 @media (max-width: 900px) { body.side-open #duetFbDock, body.side-open .bell-toast { left: 62px !important; } }
+
+/* 📄 Export PDF (spec §5.1): light, ink-friendly print theme for every page. */
+@media print {
+  :root { --bg: #ffffff; --panel: #ffffff; --line: #d0d5e0; --text: #111827; --muted: #4b5563; --brand: #b45309; --accent: #0369a1; --ok: #047857; --bad: #b91c1c; }
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; color: #111827 !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; }
+  #nav, #sideNav, #criticPageStrip, #duetFbDock, #duetFbPop, #duetFbOverlay, #duetFbToast, .bell, .bell-toast, .pdf-hide { display: none !important; }
+  body { padding-left: 0 !important; }
+  main, main.wide { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  .card, section, table, tr, img, figure, pre { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  /* Scroll panes (e.g. /questions columns) print in full. */
+  .col, .col > .body, [style*="overflow"] { height: auto !important; max-height: none !important; overflow: visible !important; }
+  a { color: inherit; text-decoration: underline; }
+  input, select, textarea { border: 1px solid #d0d5e0 !important; background: #fff !important; color: #111827 !important; }
+  .btn, .toolbar button, button.del, .side-toggle { display: none !important; }
+  footer { color: #4b5563; font-size: 11px; }
+}

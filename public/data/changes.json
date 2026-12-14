@@ -1,6 +1,15 @@
 {
-  "updatedAt": "2026-12-14T12:14:46.710Z",
+  "updatedAt": "2026-12-14T12:31:00.577Z",
   "entries": [
+    {
+      "version": "0.6.0",
+      "date": "2026-12-14",
+      "at": "2026-12-14T12:31:00.577Z",
+      "title": "📄 Export PDF on every page",
+      "items": [
+        "📄 Export PDF (MASTER_SPEC §5.1): a button in the top bar of every page opens the print dialog → Save as PDF."
+      ]
+    },
     {
       "version": "0.5.0",
       "date": "2026-12-14",

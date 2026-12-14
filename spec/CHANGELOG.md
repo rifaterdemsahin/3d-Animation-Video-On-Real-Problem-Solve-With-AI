@@ -2,6 +2,10 @@
 
 All notable changes to the Future Jobs in the AI Age workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.6.0 · 📄 Export PDF on every page
+
+- **📄 Export PDF (MASTER_SPEC §5.1):** a button in the top bar of every page opens the print dialog → Save as PDF. A light, ink-friendly print theme; menus, the side menu, the readiness strip, 💬 dock, 🔔 bell and fixed overlays are hidden; scroll panes (the `/questions` columns) print in full; the file is named `<page> · <date>`. Cmd/Ctrl+P gives the same result.
+
 ## 0.5.0 · 😀 Emojis page and a five-category 💸 Cost ledger
 
 - **😀 Emojis (`/emojis`, `/api/emojis`, MASTER_SPEC §16.2):** new ✍️ Plan & Script page after 🎨 Design: an emoji dictionary (one concept = one emoji, autosaved, click to copy, markdown), every emoji used in the animation plan, script and menu, and a consistency check (one emoji many words, one word many emojis, dictionary mismatches, shared menu emojis, on-screen strings without an emoji).
