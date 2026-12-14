@@ -1,6 +1,18 @@
 {
-  "updatedAt": "2026-12-14T10:53:14.367Z",
+  "updatedAt": "2026-12-14T10:59:55.180Z",
   "entries": [
+    {
+      "version": "0.4.0",
+      "date": "2026-12-14",
+      "at": "2026-12-14T10:59:55.179Z",
+      "title": "🔎 Research menu, left side menu and ❔ Questions",
+      "items": [
+        "🔎 Research top menu: Research, ❔ Questions, Framework, Competitor and Script inspiration moved out of ✍️ Plan & Script into their own group.",
+        "Left side menu on every page: the same groups as a collapsible vertical menu (☰ or \\, per-group folding, remembered in the browser, open by default on wide screens).",
+        "❔ Questions (/questions, /api/questions, MASTER_SPEC §16.1): three columns: ask questions about the current script (starters generated from it, open/answered/parked, 🤖 AI prompt, markdown) · infographics (timeline, p…",
+        "Fix: /api/retro learnings without an id got the id undefined."
+      ]
+    },
     {
       "version": "0.3.0",
       "date": "2026-12-14",

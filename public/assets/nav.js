@@ -7,21 +7,28 @@
       items: [
         { href: '/about', label: '🏠 About', key: 'index' },
         { href: '/why', label: '❓ Why', key: 'why' },
-        { href: '/research', label: '🔎 Research', key: 'research' },
         { href: '/script', label: '✍️ Script', key: 'script' },
         { href: '/okr', label: '🎯 OKRs', key: 'okr' },
         { href: '/strategy', label: '✳️ Strategy', key: 'strategy' },
-        { href: '/inspiration', label: '💡 Script inspiration', key: 'inspiration' },
         { href: '/script?view=play', label: '🎞️ Screenplay', key: 'screenplay' },
         { href: '/design', label: '🎨 Design', key: 'design' },
         { href: '/shotlist', label: '🎥 Shotlist', key: 'shotlist' },
-        { href: '/competitor', label: '🆚 Competitor', key: 'competitor' },
         { href: '/changes', label: '🔀 Changes', key: 'changes' },
         { href: '/feedback', label: '🗨️ Feedback hub', key: 'feedback' },
-        { href: '/framework', label: '🧭 Framework', key: 'framework' },
         { href: '/kanban', label: '🗂️ Kanban', key: 'kanban' },
         { href: '/menu', label: '🧭 Menu manager', key: 'menu' },
         { href: '/canva', label: '📄 Canva', key: 'canva' },
+      ],
+    },
+    {
+      id: 'research',
+      label: '🔎 Research',
+      items: [
+        { href: '/research', label: '🔎 Research', key: 'research' },
+        { href: '/questions', label: '❔ Questions', key: 'questions' },
+        { href: '/framework', label: '🧭 Framework', key: 'framework' },
+        { href: '/competitor', label: '🆚 Competitor', key: 'competitor' },
+        { href: '/inspiration', label: '💡 Script inspiration', key: 'inspiration' },
       ],
     },
     {
@@ -105,6 +112,49 @@
       <button type="button" class="nav-drop-btn" id="markHereBtn" title="Mark this page as your current workflow step" style="border-color:var(--line);font-size:12px">📌 Mark current</button>
       <a class="link" href="https://www.youtube.com/watch?v=3fHMwRqD8Mo" target="_blank" rel="noopener">Source video ↗</a>
     </div></header>`;
+
+
+  // ---- Left vertical menu (spec §5): the same groups, collapsible per group and as a whole. ----
+  // State in localStorage: duet-side = open|closed (default open on wide screens), duet-side-groups = {id: true=open}.
+  (function mountSideNav() {
+    if (document.getElementById('sideNav')) return;
+    let groupOpen = {};
+    try { groupOpen = JSON.parse(localStorage.getItem('duet-side-groups') || '{}'); } catch { groupOpen = {}; }
+    const saved = localStorage.getItem('duet-side');
+    const open = saved ? saved === 'open' : window.innerWidth >= 1200;
+    const aside = document.createElement('aside');
+    aside.id = 'sideNav';
+    aside.setAttribute('aria-label', 'Workspace menu');
+    aside.innerHTML = `<button type="button" class="side-toggle" title="Collapse or expand the side menu (\\)">☰</button>
+      <nav class="side-body">${groups.map((g) => {
+        const active = g.items.some((i) => i.key === page);
+        const isOpen = g.id in groupOpen ? groupOpen[g.id] : active;
+        return `<div class="side-group${isOpen ? ' open' : ''}${active ? ' active' : ''}" data-sgroup="${g.id}">
+          <button type="button" class="side-head">${g.label}<span class="side-caret">▸</span></button>
+          <div class="side-items">${g.items.map((l) => `<a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a>`).join('')}</div>
+        </div>`;
+      }).join('')}</nav>`;
+    document.body.prepend(aside);
+    const setOpen = (v) => {
+      document.body.classList.toggle('side-open', v);
+      document.body.classList.toggle('side-closed', !v);
+      localStorage.setItem('duet-side', v ? 'open' : 'closed');
+    };
+    setOpen(open);
+    aside.querySelector('.side-toggle').onclick = () => setOpen(!document.body.classList.contains('side-open'));
+    aside.querySelectorAll('.side-head').forEach((b) => {
+      b.onclick = () => {
+        const g = b.parentElement;
+        g.classList.toggle('open');
+        groupOpen[g.dataset.sgroup] = g.classList.contains('open');
+        localStorage.setItem('duet-side-groups', JSON.stringify(groupOpen));
+      };
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '\\' || /input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable) return;
+      setOpen(!document.body.classList.contains('side-open'));
+    });
+  })();
 
   const allItems = groups.flatMap((g) => g.items);
   const currentMeta = allItems.find((i) => i.key === page) || { href: location.pathname, label: document.title.split('·')[0].trim() };
@@ -231,17 +281,16 @@
   function applyMenuOrder(order) {
     if (!order || typeof order !== 'object') return;
     groups.forEach((g) => {
-      const container = nav.querySelector(`.nav-group[data-group="${g.id}"] .nav-menu`);
-      if (!container) return;
       const hrefToKey = Object.fromEntries(g.items.map((i) => [i.href, i.key]));
       const saved = Array.isArray(order[g.id]) ? order[g.id] : [];
-      [...container.querySelectorAll('a')]
+      // Top menu and the left side menu share one order.
+      document.querySelectorAll(`.nav-group[data-group="${g.id}"] .nav-menu, #sideNav [data-sgroup="${g.id}"] .side-items`).forEach((container) => [...container.querySelectorAll('a')]
         .map((a, idx) => {
           const i = saved.indexOf(hrefToKey[a.getAttribute('href')] || '');
           return { a, r: i === -1 ? saved.length + idx : i };
         })
         .sort((x, y) => x.r - y.r)
-        .forEach(({ a }) => container.appendChild(a));
+        .forEach(({ a }) => container.appendChild(a)));
     });
   }
   window.applyDuetMenuOrder = applyMenuOrder;

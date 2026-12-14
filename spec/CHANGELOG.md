@@ -2,6 +2,13 @@
 
 All notable changes to the Future Jobs in the AI Age workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.4.0 · 🔎 Research menu, left side menu and ❔ Questions
+
+- **🔎 Research top menu:** Research, ❔ Questions, Framework, Competitor and Script inspiration moved out of ✍️ Plan & Script into their own group.
+- **Left side menu on every page:** the same groups as a collapsible vertical menu (☰ or `\`, per-group folding, remembered in the browser, open by default on wide screens). The 💬 dock and the bell toast sit beside it; the focus view and print hide it.
+- **❔ Questions (`/questions`, `/api/questions`, MASTER_SPEC §16.1):** three columns: ask questions about the current script (starters generated from it, open/answered/parked, 🤖 AI prompt, markdown) · infographics (timeline, pace vs 150 wpm, words, question heat strip, honesty tags, research numbers linked to scenes) · the script itself with ❔ Ask per scene.
+- Fix: `/api/retro` learnings without an id got the id `undefined`.
+
 ## 0.3.0 · 📣 YouTube ads, ad runbook and 🔁 Retro
 
 - **Ported from claude-duet `8738a5f`…`df256ff` (kit v0.67–v0.69.2):** `/ads` (plan, estimate, setup steps, spend guard, results), the shared 📣 readiness card (`public/assets/ads-status.js`, `/api/ads/status`, `/api/ads/prereqs`) on `/ads` and `/prerequisites`, the 🚀 launch log (`public/data/ads-launch.json`), wide currency clamps and `spec/ads/GOOGLE_PASSKEYS.md`. Seeded for this video: campaign `future-jobs-ai-age · min-spend`, £3.90 GBP cap (≈$5), 6 days, career/AI keywords, new in-feed copy; video link `[CONFIRM]` until published.

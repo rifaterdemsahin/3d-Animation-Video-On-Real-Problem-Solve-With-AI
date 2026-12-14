@@ -44,7 +44,7 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'framework', 'ads', 'ads-runbook', 'retro']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'framework', 'ads', 'ads-runbook', 'retro', 'questions']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -458,13 +458,35 @@ function sanitizeRetro(body) {
     })),
     answers: Object.fromEntries(RETRO_QUESTIONS.map((x) => [x.id, str(a[x.id], 4000)])),
     learnings: (Array.isArray(b.learnings) ? b.learnings : []).slice(0, 60).map((l) => ({
-      id: /^[\w-]{1,40}$/.test(String(l && l.id)) ? String(l.id) : randomUUID().slice(0, 8),
+      id: l && l.id && /^[\w-]{1,40}$/.test(String(l.id)) ? String(l.id) : randomUUID().slice(0, 8),
       text: str(l && l.text, 600).trim(),
       tag: TAGS.includes(l && l.tag) ? l.tag : 'process',
       keep: Boolean(l && l.keep),
     })).filter((l) => l.text),
     verdict: ['scale', 'iterate', 'stop'].includes(b.verdict) ? b.verdict : '',
     updatedAt: new Date().toISOString(),
+  };
+}
+
+// ---------- Script questions (/questions, spec §16.1) ----------
+// Questions the owner asks about the current script, pinned to a scene. The page suggests starters
+// from the script itself; answers are typed by the owner (or pasted back from an AI).
+function sanitizeQuestions(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, max);
+  const now = new Date().toISOString();
+  const iso = (v) => (/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(String(v || '')) ? String(v) : now);
+  return {
+    items: (Array.isArray(b.items) ? b.items : []).slice(0, 300).map((q) => ({
+      id: q && q.id && /^[\w-]{1,40}$/.test(String(q.id)) ? String(q.id) : randomUUID().slice(0, 8),
+      scene: /^(S\d{1,3}|all)$/.test(String(q && q.scene)) ? String(q.scene) : 'all',
+      kind: ['claim', 'viewer', 'story', 'honesty', 'visual', 'own'].includes(q && q.kind) ? q.kind : 'own',
+      text: str(q && q.text, 800).trim(),
+      answer: str(q && q.answer, 4000),
+      status: ['open', 'answered', 'parked'].includes(q && q.status) ? q.status : 'open',
+      createdAt: iso(q && q.createdAt),
+    })).filter((q) => q.text),
+    updatedAt: now,
   };
 }
 
@@ -1695,6 +1717,28 @@ const server = createServer(async (req, res) => {
     if (path === '/api/ads/guard.js' && req.method === 'GET') {
       const store = await readStore();
       return send(res, 200, buildAdsGuardScript(store.ads || defaultAds()), 'text/javascript; charset=utf-8');
+    }
+
+    // ---------- Script questions (/questions, spec §16.1) ----------
+    if (path === '/api/questions' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, store.questions || { items: [], updatedAt: null });
+    }
+
+    if (path === '/api/questions' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 256 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const store = await readStore();
+      store.questions = sanitizeQuestions(body);
+      const open = store.questions.items.filter((q) => q.status === 'open').length;
+      store.activity.push({ id: randomUUID(), at: store.questions.updatedAt, action: 'questions', detail: `script questions: ${store.questions.items.length} total · ${open} open` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.questions, label: 'questions' });
     }
 
     // ---------- Retro (/retro, spec §6.3) ----------
