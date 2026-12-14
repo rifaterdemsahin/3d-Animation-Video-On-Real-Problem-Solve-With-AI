@@ -54,6 +54,9 @@
       items: [
         { href: '/videos', label: '📺 YouTube Publish', key: 'videos' },
         { href: '/short', label: '📱 Short', key: 'short' },
+        { href: '/ads', label: '📣 YouTube Ads', key: 'ads' },
+        { href: '/ads-runbook', label: '📘 Ad runbook', key: 'ads-runbook' },
+        { href: '/retro', label: '🔁 Retro', key: 'retro' },
       ],
     },
     {

@@ -44,7 +44,7 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'framework']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'framework', 'ads', 'ads-runbook', 'retro']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -232,6 +232,241 @@ function whyTotal(criteria, key) {
   return Math.round(scored.reduce((a, c) => a + (c[key] / 5) * c.weight, 0) / w * 100);
 }
 
+
+// ---------- YouTube ads at minimum spend (/ads, spec §6.2) ----------
+// The workspace never spends money: it plans a capped campaign, estimates reach, and generates a
+// Google Ads Script ("spend guard") that the owner pastes into Google Ads to pause the campaign the
+// moment its spend reaches the cap. Story-specific seed: rewrite copy, keywords and links per video.
+function defaultAds() {
+  return {
+    route: 'ads', // 'ads' = Google Ads video campaign + spend guard (can exclude your own audience); 'promote' = YouTube Studio → Promote
+    video: 'https://www.youtube.com/watch?v=VIDEO_ID', // [CONFIRM] the published video link,
+    campaignName: '{{APP_NAME}} · min-spend',
+    currency: 'GBP', // the owner's Google Ads account bills in GBP (lesson from the first launch)
+    totalCap: 3.9, // ≤ $5 at GBP/USD 1.25–1.35
+    dailyBudget: 0.65, // 6 days
+    format: 'infeed',
+    goal: 'test', // cold-audience test: do strangers (not subscribers, not past viewers) watch and react?
+    excludeOwnAudience: true,
+    cpvLow: 0.01,
+    cpvHigh: 0.04,
+    maxCpv: 0.03,
+    countries: ['GB', 'US', 'IE', 'CA', 'AU'],
+    languages: ['en'],
+    ages: '25-54',
+    keywords: ['future of jobs AI', 'AI career change', 'jobs in the AI age', 'reskilling for AI', 'career after AI', 'AI proof career'],
+    excludeKids: true,
+    headline: 'What will you do for work in the AI age? Ask the AI.',
+    line1: 'Your skills + traits, mapped,',
+    line2: 'then five ways to beat the odds.',
+    alertEmail: '',
+    results: { spend: null, views: null, subscribers: null, clicks: null, avgViewPct: null, likes: null },
+    updatedAt: null,
+  };
+}
+function sanitizeAds(body) {
+  const base = defaultAds();
+  const b = body && typeof body === 'object' ? body : {};
+  const num = (v, lo, hi, d, step = 0.01) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, Math.round(n / step) * step)) : d; };
+  const opt = (v, lo, hi) => (v === null || v === '' || v === undefined || !Number.isFinite(Number(v)) ? null : num(v, lo, hi, null));
+  const str = (v, max, d = '') => String(v ?? d).replace(/[\u0000-\u001f]/g, ' ').slice(0, max);
+  const list = (v, max, len, re) => (Array.isArray(v) ? v : String(v || '').split(','))
+    .map((x) => String(x).trim()).filter((x) => x && (!re || re.test(x))).slice(0, max).map((x) => x.slice(0, len));
+  const totalCap = num(b.totalCap, 1, 100000, base.totalCap); // account currency (TRY, USD…), so wide
+  const cpvLow = num(b.cpvLow, 0.001, 1000, base.cpvLow, 0.001);
+  const r = b.results || {};
+  return {
+    route: b.route === 'promote' ? 'promote' : 'ads',
+    video: /^https:\/\/[\w.-]+\/\S*$/.test(String(b.video)) ? String(b.video).slice(0, 200) : base.video,
+    campaignName: str(b.campaignName, 80, base.campaignName).replace(/['"\\]/g, '').trim() || base.campaignName,
+    currency: /^[A-Z]{3}$/.test(String(b.currency)) ? b.currency : base.currency,
+    totalCap,
+    dailyBudget: Math.min(totalCap, num(b.dailyBudget, 0.5, 100000, base.dailyBudget)),
+    format: ['infeed', 'instream', 'shorts'].includes(b.format) ? b.format : base.format,
+    goal: ['test', 'views', 'subscribers'].includes(b.goal) ? b.goal : base.goal,
+    excludeOwnAudience: b.excludeOwnAudience !== false,
+    cpvLow,
+    cpvHigh: Math.max(cpvLow, num(b.cpvHigh, 0.001, 1000, base.cpvHigh, 0.001)),
+    maxCpv: num(b.maxCpv, 0.005, 1000, base.maxCpv, 0.001),
+    countries: list(b.countries, 30, 2, /^[A-Za-z]{2}$/).map((c) => c.toUpperCase()),
+    languages: list(b.languages, 10, 5, /^[a-zA-Z-]{2,5}$/),
+    ages: str(b.ages, 20, base.ages),
+    keywords: list(b.keywords, 30, 60),
+    excludeKids: b.excludeKids !== false,
+    headline: str(b.headline, 100),
+    line1: str(b.line1, 35),
+    line2: str(b.line2, 35),
+    alertEmail: /^[^\s@'"\\]+@[^\s@'"\\]+\.[^\s@'"\\]+$/.test(String(b.alertEmail || '')) ? String(b.alertEmail).slice(0, 120) : '',
+    results: { spend: opt(r.spend, 0, 100000), views: opt(r.views, 0, 1e9), subscribers: opt(r.subscribers, 0, 1e7), clicks: opt(r.clicks, 0, 1e9), avgViewPct: opt(r.avgViewPct, 0, 100), likes: opt(r.likes, 0, 1e9) },
+    updatedAt: new Date().toISOString(),
+  };
+}
+// Plan maths shared by the API and the page: days the cap lasts, view range, and actual unit costs.
+function adsEstimate(a) {
+  const days = Math.max(1, Math.ceil(a.totalCap / a.dailyBudget));
+  const r = a.results || {};
+  const per = (n) => (r.spend !== null && n ? Math.round((r.spend / n) * 1000) / 1000 : null);
+  return {
+    days,
+    viewsLow: Math.floor(a.totalCap / a.cpvHigh),
+    viewsHigh: Math.floor(a.totalCap / a.cpvLow),
+    capUsedPct: r.spend !== null ? Math.min(100, Math.round((r.spend / a.totalCap) * 100)) : null,
+    costPerView: per(r.views),
+    costPerSubscriber: per(r.subscribers),
+    costPerLike: per(r.likes),
+  };
+}
+// Ads readiness (spec §6.2): what must be true before the $5 test can run. Auto checks read the saved
+// plan and ask YouTube's public oEmbed endpoint whether the video is public (fail-soft, 4 s timeout);
+// manual checks are account steps only the owner can do, ticked on /ads or /prerequisites.
+const ADS_MANUAL = [
+  { id: 'account', label: '🧾 Google Ads account created (Expert mode, not Smart campaign)', link: 'https://ads.google.com' },
+  { id: 'billing', label: '💳 Payment method added in Google Ads billing' },
+  { id: 'link', label: '🔗 YouTube channel linked in Google Ads (Tools → Data manager → YouTube)' },
+  { id: 'campaign', label: '🏷️ Video campaign created with the exact campaign name' },
+  { id: 'exclusion', label: '🚫 Subscribers + channel viewers excluded in the campaign audience' },
+  { id: 'budget', label: '💵 Budget = the cap (campaign total or daily × end date) and an end date set' },
+  { id: 'guard', label: '🛡️ Spend guard pasted, authorized and previewed (Tools → Scripts)' },
+  { id: 'hourly', label: '⏰ Spend guard frequency set to Hourly' },
+];
+async function adsStatus(store) {
+  const a = store.ads || defaultAds();
+  const ticks = store.adsPrereqs || {};
+  const checks = [];
+  const add = (c) => checks.push({ required: true, kind: 'auto', ...c });
+  add({ id: 'plan', label: '💾 Ads plan saved on /ads', ok: Boolean(store.ads && store.ads.updatedAt), detail: store.ads && store.ads.updatedAt ? `saved ${store.ads.updatedAt.slice(0, 16).replace('T', ' ')}` : 'using defaults: open /ads and save' });
+  add({ id: 'cap', label: '🔒 Hard cap set, daily ≤ cap', ok: a.totalCap > 0 && a.dailyBudget <= a.totalCap, detail: `${a.totalCap} ${a.currency} total · ${a.dailyBudget}/day` });
+  add({ id: 'cold', label: '🧊 Own audience excluded in the plan', ok: a.excludeOwnAudience !== false, detail: a.excludeOwnAudience !== false ? 'on' : 'off: the test mixes in people who know you' });
+  add({ id: 'targeting', label: '🎯 3+ keywords and at least one country', ok: (a.keywords || []).length >= 3 && (a.countries || []).length > 0, detail: `${(a.keywords || []).length} keywords · ${(a.countries || []).join(', ') || 'no country'}` });
+  if (a.format === 'infeed') add({ id: 'copy', label: '📰 In-feed headline and two lines', ok: Boolean(a.headline && a.line1 && a.line2), detail: a.headline ? 'set' : 'missing headline' });
+  let video = { ok: false, detail: 'not checked' };
+  try {
+    const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(a.video)}`, { signal: AbortSignal.timeout(4000) });
+    if (r.ok) { const j = await r.json(); video = { ok: true, detail: `public: “${String(j.title || '').slice(0, 80)}”` }; }
+    else video = { ok: false, detail: r.status === 401 || r.status === 403 ? `YouTube refused the public lookup (HTTP ${r.status}): the video is private, or embedding is off. YouTube Studio → video → Visibility: Public, and Show more → Allow embedding` : r.status === 404 ? 'not found or private' : `HTTP ${r.status}` };
+  } catch { video = { ok: null, detail: 'YouTube unreachable from this server: check by hand' }; }
+  add({ id: 'video', label: '▶️ Video is public and embeddable on YouTube', ok: video.ok, detail: video.detail, required: video.ok !== null });
+  for (const m of ADS_MANUAL) {
+    const t = ticks[m.id];
+    checks.push({ ...m, kind: 'manual', required: true, ok: Boolean(t && t.done), detail: t && t.done ? `ticked ${String(t.at || '').slice(0, 10)}` : 'not yet' });
+  }
+  const req = checks.filter((c) => c.required);
+  return { ok: req.every((c) => c.ok), done: req.filter((c) => c.ok).length, total: req.length, campaignName: a.campaignName, checks };
+}
+
+// A Google Ads Script (Tools → Bulk actions → Scripts) that pauses the matching video campaigns once
+// lifetime spend reaches the cap or today's spend passes the daily budget. Values are JSON-encoded.
+function buildAdsGuardScript(a) {
+  const J = JSON.stringify;
+  return `/**
+ * YouTube ads spend guard · ${a.campaignName}
+ * Generated by the video workspace (/ads) on ${new Date().toISOString().slice(0, 10)}.
+ *
+ * Install: Google Ads → Tools → Bulk actions → Scripts → + New script → paste → Authorize →
+ * Preview (dry run, changes nothing) → Run → set Frequency: Hourly.
+ * It only ever PAUSES campaigns; it never raises a budget or enables anything.
+ */
+var CONFIG = {
+  campaignNameContains: ${J(a.campaignName)},
+  totalCap: ${J(a.totalCap)},      // ${a.currency}, lifetime spend at which campaigns pause
+  dailyCap: ${J(a.dailyBudget)},   // ${a.currency}, today's spend at which campaigns pause
+  alertEmail: ${J(a.alertEmail)}   // optional: who gets an email when the guard pauses something
+};
+
+function main() {
+  var lifetime = 0, today = 0, matched = [];
+  var iterators = [AdsApp.videoCampaigns().get()];
+  for (var k = 0; k < iterators.length; k++) {
+    var it = iterators[k];
+    while (it.hasNext()) {
+      var c = it.next();
+      if (c.getName().indexOf(CONFIG.campaignNameContains) === -1) continue;
+      matched.push(c);
+      lifetime += c.getStatsFor('ALL_TIME').getCost();
+      today += c.getStatsFor('TODAY').getCost();
+    }
+  }
+  Logger.log('Matched ' + matched.length + ' campaign(s). Lifetime ' + lifetime.toFixed(2) + ' / ' + CONFIG.totalCap + ', today ' + today.toFixed(2) + ' / ' + CONFIG.dailyCap);
+  if (!matched.length) { Logger.log('No video campaign name contains "' + CONFIG.campaignNameContains + '". Nothing to guard.'); return; }
+
+  var reason = lifetime >= CONFIG.totalCap ? 'lifetime cap reached' : (today >= CONFIG.dailyCap ? 'daily cap reached' : '');
+  if (!reason) { Logger.log('Under both caps. Nothing paused.'); return; }
+
+  var paused = [];
+  for (var i = 0; i < matched.length; i++) {
+    if (matched[i].isEnabled()) { matched[i].pause(); paused.push(matched[i].getName()); }
+  }
+  Logger.log('Paused (' + reason + '): ' + (paused.join(', ') || 'already paused'));
+  if (paused.length && CONFIG.alertEmail) {
+    MailApp.sendEmail(CONFIG.alertEmail, 'YouTube ads paused: ' + reason,
+      'Spend guard paused ' + paused.join(', ') + '.\\nLifetime spend: ' + lifetime.toFixed(2) + ' of ' + CONFIG.totalCap +
+      '\\nToday: ' + today.toFixed(2) + ' of ' + CONFIG.dailyCap + '\\nRe-enable by hand only if you mean to spend more.');
+  }
+}
+`;
+}
+
+
+// ---------- Retro (/retro, spec §6.3) ----------
+// After the ad test ends: the owner records how the video did (organic + paid, read from YouTube
+// Studio by hand) and what they learned. Nothing is fetched from YouTube; every number is typed in.
+// The ad results come live from the saved /api/ads plan so they are never entered twice.
+const RETRO_METRICS = ['views', 'watchHours', 'avgViewPct', 'avgViewSec', 'impressions', 'ctrPct', 'subscribers', 'likes', 'comments', 'shares', 'communityJoins', 'communityPosts', 'baselineViews'];
+const RETRO_QUESTIONS = [
+  { id: 'goal', q: '🎯 What did I set out to prove? (copy from /why)' },
+  { id: 'worked', q: '✅ What worked? (with the number that shows it)' },
+  { id: 'didnt', q: '❌ What did not work? (with the number that shows it)' },
+  { id: 'surprise', q: '😮 What surprised me?' },
+  { id: 'hook', q: '🪝 Retention: where did people leave, and why do I think so?' },
+  { id: 'ads', q: '📣 What did the ad test teach me about strangers vs my own audience?' },
+  { id: 'learn3d', q: '🧊 What did I learn about 3D video production?' },
+  { id: 'learnAi', q: '🤖 What did I learn about making videos with AI (agents, TTS, previs)?' },
+  { id: 'career', q: '🧭 Career: does this stack up? What did it add to my build-fix-adapt story?' },
+  { id: 'community', q: '👥 Community: what did members say or do because of the video?' },
+  { id: 'next', q: '🔬 Next experiment (one change, one metric, one date)' },
+];
+function defaultRetro() {
+  return {
+    video: '',
+    publishedAt: '',
+    adStart: '',
+    adEnd: '',
+    reviewedAt: '',
+    metrics: Object.fromEntries(RETRO_METRICS.map((k) => [k, null])),
+    answers: Object.fromEntries(RETRO_QUESTIONS.map((x) => [x.id, ''])),
+    learnings: [],
+    verdict: '', // scale | iterate | stop
+    updatedAt: null,
+  };
+}
+function sanitizeRetro(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, max);
+  const date = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
+  const m = b.metrics || {};
+  const a = b.answers || {};
+  const TAGS = ['3d', 'ai', 'story', 'ads', 'career', 'community', 'process'];
+  return {
+    video: /^https:\/\/[\w.-]+\/\S*$/.test(String(b.video || '')) ? String(b.video).slice(0, 200) : '',
+    publishedAt: date(b.publishedAt),
+    adStart: date(b.adStart),
+    adEnd: date(b.adEnd),
+    reviewedAt: date(b.reviewedAt),
+    metrics: Object.fromEntries(RETRO_METRICS.map((k) => {
+      const n = Number(m[k]);
+      return [k, m[k] === null || m[k] === '' || m[k] === undefined || !Number.isFinite(n) ? null : Math.max(0, Math.min(1e10, Math.round(n * 100) / 100))];
+    })),
+    answers: Object.fromEntries(RETRO_QUESTIONS.map((x) => [x.id, str(a[x.id], 4000)])),
+    learnings: (Array.isArray(b.learnings) ? b.learnings : []).slice(0, 60).map((l) => ({
+      id: /^[\w-]{1,40}$/.test(String(l && l.id)) ? String(l.id) : randomUUID().slice(0, 8),
+      text: str(l && l.text, 600).trim(),
+      tag: TAGS.includes(l && l.tag) ? l.tag : 'process',
+      keep: Boolean(l && l.keep),
+    })).filter((l) => l.text),
+    verdict: ['scale', 'iterate', 'stop'].includes(b.verdict) ? b.verdict : '',
+    updatedAt: new Date().toISOString(),
+  };
+}
 
 function defaultKanban() {
   const now = new Date().toISOString();
@@ -1409,6 +1644,81 @@ const server = createServer(async (req, res) => {
       store.activity = store.activity.slice(-300);
       await writeStore(store);
       return send(res, 200, { ...store.why, totals, label: 'why score' });
+    }
+
+    // ---------- YouTube ads at minimum spend (/ads, spec §6.2) ----------
+    if (path === '/api/ads' && req.method === 'GET') {
+      const store = await readStore();
+      const ads = store.ads || defaultAds();
+      return send(res, 200, { ...ads, estimate: adsEstimate(ads) });
+    }
+
+    if (path === '/api/ads' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 16 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const store = await readStore();
+      store.ads = sanitizeAds(body);
+      const est = adsEstimate(store.ads);
+      store.activity.push({ id: randomUUID(), at: store.ads.updatedAt, action: 'ads', detail: `ads plan: cap ${store.ads.totalCap} ${store.ads.currency} · ${store.ads.dailyBudget}/day · ${est.days} days` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.ads, estimate: est, label: 'ads plan' });
+    }
+
+    if (path === '/api/ads/status' && req.method === 'GET') {
+      return send(res, 200, await adsStatus(await readStore()));
+    }
+
+    if (path === '/api/ads/prereqs' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 4 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const id = String(body && body.id || '');
+      if (!ADS_MANUAL.some((m) => m.id === id)) return send(res, 400, { error: 'unknown ads prerequisite' });
+      const store = await readStore();
+      store.adsPrereqs = store.adsPrereqs || {};
+      const at = new Date().toISOString();
+      store.adsPrereqs[id] = { done: body.done === true, at };
+      store.activity.push({ id: randomUUID(), at, action: 'ads', detail: `ads prerequisite ${id}: ${body.done === true ? 'done' : 'not done'}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, await adsStatus(store));
+    }
+
+    if (path === '/api/ads/guard.js' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, buildAdsGuardScript(store.ads || defaultAds()), 'text/javascript; charset=utf-8');
+    }
+
+    // ---------- Retro (/retro, spec §6.3) ----------
+    if (path === '/api/retro' && req.method === 'GET') {
+      const store = await readStore();
+      const ads = store.ads || defaultAds();
+      const why = store.why || defaultWhy();
+      return send(res, 200, { ...(store.retro || defaultRetro()), questions: RETRO_QUESTIONS, ads: { ...ads, estimate: adsEstimate(ads) }, why: { planned: whyTotal(why.criteria, 'planned'), actual: whyTotal(why.criteria, 'actual') } });
+    }
+
+    if (path === '/api/retro' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 96 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const store = await readStore();
+      store.retro = sanitizeRetro(body);
+      const filled = Object.values(store.retro.answers).filter(Boolean).length;
+      store.activity.push({ id: randomUUID(), at: store.retro.updatedAt, action: 'retro', detail: `retro: ${filled}/${RETRO_QUESTIONS.length} answers · ${store.retro.learnings.length} learnings · verdict ${store.retro.verdict || '–'}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.retro, questions: RETRO_QUESTIONS, label: 'retro' });
     }
 
     if (path === '/api/strategy' && req.method === 'GET') {

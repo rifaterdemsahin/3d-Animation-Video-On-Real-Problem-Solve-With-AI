@@ -2,6 +2,13 @@
 
 All notable changes to the Future Jobs in the AI Age workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.3.0 · 📣 YouTube ads, ad runbook and 🔁 Retro
+
+- **Ported from claude-duet `8738a5f`…`df256ff` (kit v0.67–v0.69.2):** `/ads` (plan, estimate, setup steps, spend guard, results), the shared 📣 readiness card (`public/assets/ads-status.js`, `/api/ads/status`, `/api/ads/prereqs`) on `/ads` and `/prerequisites`, the 🚀 launch log (`public/data/ads-launch.json`), wide currency clamps and `spec/ads/GOOGLE_PASSKEYS.md`. Seeded for this video: campaign `future-jobs-ai-age · min-spend`, £3.90 GBP cap (≈$5), 6 days, career/AI keywords, new in-feed copy; video link `[CONFIRM]` until published.
+- **📘 Ad runbook (`spec/ads/RUNBOOK.md`, page `/ads-runbook`):** Phase 0 make the ad (asset, thumbnail, copy, AI label, honesty) → 1 before you start → 2 build in Google Ads through Claude in Chrome → 3 while it runs → 4 after the end date → retro, with the first launch's lessons (GBP account, link from the channel side, create segments first). Every step has a launch-day tick.
+- **🔁 Retro (`/retro`, `/api/retro`, MASTER_SPEC §6.3):** performance vs the Why goals (50× multiple, paid vs organic retention, ad cost per view, community), 11 guided questions, tagged learnings, verdict, markdown + AI-analysis prompt.
+- 🚀 Publish menu: YouTube Ads · Ad runbook · Retro. Workflow publish stage: `ads` and `retro` tasks.
+
 ## 0.2.2 · Focus totals and page links
 
 - Focus view ends with words, expected length (150 wpm, with 170/130 range), planned runtime and longest scene, plus the 💻 local and 🌐 Fly.io links.

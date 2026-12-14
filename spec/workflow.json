@@ -192,6 +192,16 @@
           "page": "/short"
         },
         {
+          "id": "ads",
+          "t": "Launch the capped cold-audience ad (≈$5 / £3.90) by following the ad runbook",
+          "page": "/ads-runbook"
+        },
+        {
+          "id": "retro",
+          "t": "After the ad ends: run the retro (performance + learnings + verdict)",
+          "page": "/retro"
+        },
+        {
           "id": "spec-snapshot",
           "t": "Freeze the spec folder for the final video (npm run spec:snapshot -- --label final)",
           "page": "/why",

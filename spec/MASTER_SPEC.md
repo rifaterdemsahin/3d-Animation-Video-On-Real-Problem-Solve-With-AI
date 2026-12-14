@@ -60,6 +60,8 @@
 | Paid-account checks on `/prerequisites` (cloud invoice link) | §8 | `public/prerequisites.html` | v0.61.3 |
 | Final voice swap: any TTS that writes the `<ID>.mp3` + `<ID>.words.json` contract (fal.ai ElevenLabs for the final cut) | §6 | `public/video/assets/audio/` | v0.62 |
 | Vertical Short from the final render (v2 `cards`: only voice-over items, hook first, CTA end card; vertical thumbnail) + `🚀 Publish` menu group (`/videos`, `/short`) | §5, §6.1 | `tools/render/make-short.mjs`, `spec/shorts/<id>.json`, `public/short.html`, `public/video/shorts/` | v0.64 |
+| YouTube ads at minimum spend (≈$5 / £3.90 GBP cap): plan, estimate, readiness card, launch log, hourly spend guard (`/ads`); ad runbook page with launch-day ticks (`/ads-runbook`) — ported from claude-duet v0.67–v0.69.2 | §6.2 | `public/ads.html`, `public/ads-runbook.html`, `public/assets/ads-status.js`, `/api/ads*`, `spec/ads/RUNBOOK.md`, `spec/ads/GOOGLE_PASSKEYS.md`, `public/data/ads-launch.json` | v0.3.0 |
+| `🔁 Retro` after the ad ends: performance (organic + paid) vs the Why goals, guided questions, tagged learnings, verdict, copyable AI-analysis prompt | §6.3 | `public/retro.html`, `/api/retro`, `defaultRetro()` | v0.3.0 |
 | Script **focus view**: black-and-white reading view of the latest script, select-to-annotate kept, 🔊 Read per scene, print | §20 | `public/script.html` (`?view=focus` block), `feedback.js` opt-in (`data-feedback`, `data-fb-section`), `kokoro.js` | v0.1–v0.2 |
 | `❓ Why` page: rationale + weighted planned/actual score; final spec snapshot (`npm run spec:snapshot`) | §18 | `public/why.html`, `/api/why`, `tools/spec/snapshot.mjs`, `spec-releases/`, `public/data/spec-releases.json` | v0.63 |
 
@@ -149,6 +151,11 @@ Every video workspace follows this layout so `spec/` and `tools/` are 100% porta
 | `/api/canva/direction.pdf` | GET | Generated direction brief PDF (notes + per-scene direction) | §16 |
 | `/api/canva/stage-deck` | GET, POST | 16:9 stage-deck PDF (cover, status, script, per-scene slides, review, fixes, direction); POST also places it as the source PDF (≤12 MB cap applies) | §16 |
 | `/api/why` | GET, POST | Why-page rationale `{question, video, rationale, criteria:[{id,emoji,name,weight,planned,actual,note}]}` + computed `totals {planned, actual}` (0–100); scores clamp to 0–5 in 0.5 steps | §18 |
+| `/api/ads` | GET, POST | YouTube ads plan `{route, video, campaignName, currency, totalCap, dailyBudget, format, goal, cpvLow, cpvHigh, maxCpv, countries, languages, ages, keywords, excludeOwnAudience, excludeKids, headline, line1, line2, alertEmail, results}` + computed `estimate`; all numbers clamped (cap ≤ 100 000 in the account currency), daily ≤ total | §6.2 |
+| `/api/ads/guard.js` | GET | Google Ads Script from the saved plan: pauses matching video campaigns at the lifetime or daily cap (pause only) | §6.2 |
+| `/api/ads/status` | GET | Ads readiness `{ok, done, total, campaignName, checks:[{id,label,kind:auto|manual,required,ok,detail,link?}]}` (plan + YouTube oEmbed, 4 s fail-soft; manual ticks from store `adsPrereqs`) | §6.2 |
+| `/api/ads/prereqs` | POST | Tick a manual ads step `{id, done}` (id in `ADS_MANUAL`); returns the new status | §6.2 |
+| `/api/retro` | GET, POST | Retro `{video, publishedAt, adStart, adEnd, reviewedAt, metrics:{views, watchHours, avgViewPct, avgViewSec, impressions, ctrPct, subscribers, likes, comments, shares, communityJoins, communityPosts, baselineViews}, answers:{<question id>:text}, learnings:[{id,text,tag,keep}], verdict: scale|iterate|stop}`; GET adds `questions`, live `ads` (+estimate) and `why` totals | §6.3 |
 | `/api/strategy` | GET, POST | Pre-production items `{id,title,detail,note,status}` + `brief` | §16 |
 | `/api/okr` | GET, POST | `{ hidden: [lineIds] }` for deleted OKR lines (deletes also log feedback) | §16 |
 | `/api/kokoro/start`, `/api/kokoro/restart` | POST | Local-only: start/restart the container (501 on Fly) | §17 |
@@ -191,7 +198,7 @@ The top menu (`public/assets/nav.js`) is organized into **5 logical groups**:
 1. **✍️ Plan & Script**: `🏠 About` (`/about`, same page as `/`) · `❓ Why` (`/why`, rationale + go/no-go score, §18) · `🎯 OKRs` (`/okr`, delete any line to feedback) · `✳️ Strategy` (`/strategy`, pre-production go-ahead) · `💡 Script inspiration` (`/inspiration`, side-by-side editor with autosave + sync) · `✍️ Script` (`/script`) · `🎞️ Screenplay` (`/script?view=play`, scene notes + 🔊) · `🖖 Focus view` (`/script?view=focus`, black-and-white script only, select-to-annotate + 🔊, §20) · `🎨 Design` (`/design`) · `🎥 Shotlist` (`/shotlist`) · `🆚 Competitor` (`/competitor`) · `🔀 Changes` (`/changes`) · `🗨️ Feedback hub` (`/feedback`) · `🔎 Research` (`/research`) · `🗂️ Kanban` (`/kanban`) · `🧭 Menu manager` (`/menu`) · `📄 Canva` (`/canva`, import/export the Canva PDF + direction)
 2. **🎬 Previs & B-roll**: `🎞️ Storyboard` (`/storyboard`) · `🖼️ Format` (`/format`) · `🎞️ B-roll` (`/broll`) · `🎬 Previs` (`/previs`) · `🧑‍🎤 Avatar` (`/avatar`)
 3. **▶️ Video & Review**: `🖼️ Frames` (`/frames`) · `📝 Review` (`/review`) · `▶️ Player` (`/player`) · `🎭 Critic & EDL` (`/critic`) · `💡 Recommendations` (`/recommendations`) · `🤖 AI Studio` (`/ai-studio-feedback`)
-4. **🚀 Publish**: `📺 YouTube Publish` (`/videos`: title, chaptered description, thumbnail, embed) · `📱 Short` (`/short`: the vertical Short, its copyable title/description and segments, §6.1). Every page that prepares an upload lives here; entering the `publish` workflow stage pins `/videos` to ⭐ Favorites.
+4. **🚀 Publish**: `📺 YouTube Publish` (`/videos`: title, chaptered description, thumbnail, embed) · `📱 Short` (`/short`: the vertical Short, its copyable title/description and segments, §6.1) · `📣 YouTube Ads` (`/ads`: a capped cold-audience ad test, readiness, launch log and spend guard, §6.2) · `📘 Ad runbook` (`/ads-runbook`: make and launch the ad, launch-day ticks) · `🔁 Retro` (`/retro`: performance + learnings after the ad ends, §6.3). Every page that prepares an upload lives here; entering the `publish` workflow stage pins `/videos` to ⭐ Favorites.
 5. **📐 Spec & Ops**: `🩺 Sanity` (`/sanity`) · `💸 Cost` (`/cost`) · `🔄 Workflow` (`/workflow`) · `📐 Master spec` (`/spec`) · `✅ Prerequisites` (`/prerequisites`) · `🔊 Kokoro guide & alerts` (`/kokoro`, sub-page of Prerequisites) · `🧰 Tools` (`/tools`) · `🧩 Skills` (`/skills`) · `🐙 GitHub Repo ↗`
 
 The nav bar also carries, on every page: the **⭐ Favorites** group (starred pages, `frames` by default), the **Script vN / App vX** pills, **📍 Here** (the marked page, `/api/current-page`), **📌 Mark current**, the **🔔 workflow bell** (§12), the **Critic slide strip** (§6), and percentage pills from the critic scores (§16). Every menu item has a **☆/⭐ star toggle**; stars save through `POST /api/menu {favorites}` without following the link. On any page, select text for a 💬 annotation and use the **💬 Feedback** dock to collect all open items as one prompt (`/feedback` manages them). `nav.js` also injects `bell.js`, `critic.js`, `feedback.js` and `kokoro.js`, so every page gets reminders, scoring, feedback and TTS without per-page code. Every page **footer** ends with `App vX · deployed <time> · machine N` and a **🌐 Fly.io link to the same page** (`.foot-link` in `nav.js`; set the Fly base there for a new app) (local servers say “local server”), read from `/api/version`; the deploy stamp is persisted in the store so an auto stop/start does not look like a deploy. To add a page: create `public/<name>.html`, then register it in `CLEAN_PAGES`, `nav.js` and `critic.js` (§10).
@@ -268,6 +275,34 @@ Every finished video also ships a **Short** (1080×1920, 30 fps, ≤60 s) cut fr
 **Upload** as a YouTube Short whose description links the full video; re-verify any price in the beats on the day.
 
 **To reuse:** copy the newest plan, rewrite the beats from the new render's captions, run the tool.
+
+
+### 6.2 YouTube ads at minimum spend (reusable pattern, ported in v0.3.0 from claude-duet v0.67–v0.69.2)
+
+After publishing, a **cold-audience test**: show the video to people outside your own audience (not subscribers, not past viewers) for the least money, and learn whether strangers watch it. For this video it tests the `/why` bet (50× usual visitors).
+
+**Rules:**
+- **The workspace never spends.** It plans, estimates and generates code; the campaign is built in the Google Ads UI (by the owner, or by Claude in Chrome per the runbook). No Google API, no stored credentials, nothing in Key Vault.
+- **Cap ≈ $5:** £3.90 campaign total in the owner's **GBP** account (≤ $5 at GBP/USD 1.25–1.35), £0.65/day, 6 days. Convert any USD cap *down*. Spend more only after the retro.
+- **Two locks:** the campaign-total budget in Google Ads **plus** the spend guard (`GET /api/ads/guard.js`), an hourly Google Ads Script that **only pauses** video campaigns whose name contains `campaignName` once lifetime ≥ cap or today ≥ daily.
+- **Strangers only:** exclude subscribers + viewers (YouTube segments created first in Audience manager; new segments can fail to save as exclusions for a few hours).
+- **Cheapest useful signal:** in-feed, max CPV, 3–6 tight keywords, YouTube only, made-for-kids excluded, AI label on.
+- **Claude clicks Create campaign** only after the owner's yes for the exact cap and dates; sign-ins, passkeys, payment and script authorisation stay with the owner.
+- **No invented numbers:** CPV range is an assumption; UI names carry `[CONFIRM]`.
+
+**Pages:** `/ads` (plan, estimate, 📣 readiness card shared with `/prerequisites` via `public/assets/ads-status.js`, 🚀 launch log from `public/data/ads-launch.json` with screenshots in `public/ads/shots/<launch>/`, spend guard, results) and **`/ads-runbook`**, which renders [`spec/ads/RUNBOOK.md`](ads/RUNBOOK.md) and adds a tick box to every numbered step under a *Phase* heading (Phase 0 make the ad → 1 before you start → 2 build the campaign → 3 while it runs → 4 after the end date → retro), saved in `localStorage` (`ads-runbook-ticks-v1`). Passkey re-auth: [`spec/ads/GOOGLE_PASSKEYS.md`](ads/GOOGLE_PASSKEYS.md).
+
+**To reuse:** rewrite `defaultAds()` (video link, campaign name, keywords, ad copy), the runbook's Phase 0 copy, and add a launch entry to `ads-launch.json`; keep the cap, guard and exclusion.
+
+### 6.3 Retro after the ad (reusable pattern, v0.3.0)
+
+When the ad's end date passes, the owner goes over the video: **how it performed and what they learned.** `/retro` (🚀 Publish, `public/retro.html`, `/api/retro`, store key `retro`):
+- **KPI cards:** total views, **multiple vs usual** (`views ÷ baselineViews`, goal 50× from `/why`), ad spend and cost per view (live from `/api/ads` results, never typed twice), **paid vs organic retention** (avg % viewed; within 5 points = the video travels, otherwise fix the first 15 s), community joins/posts, and the Why score planned → actual.
+- **Inputs:** dates (published, ad start/end, retro), 13 metrics typed from YouTube Studio (nothing is fetched), 11 guided questions (`RETRO_QUESTIONS`: goal, worked, didn't, surprise, hook, ads, 3D, AI, career, community, next experiment; each a `data-fb-section` so 💬 annotations work), **tagged learnings** (3D, AI, story, ads, career, community, process; ⭐ keep = carry into the next video's spec) and a **verdict** (🚀 scale · 🔁 iterate · 🛑 stop) with a hint from the retention gap.
+- **Out:** 📋 markdown and 🤖 an analysis prompt that tells the model to use only the given numbers and label claims SOURCED / ESTIMATED / OPINION. Saves through `SaveStatus.run` with read-back verify; logs `retro: n/11 answers · n learnings · verdict`.
+- **After it:** score the actual column on `/why`, tick `retro` on `/workflow`, run `npm run spec:snapshot -- --label final`, and move ⭐ learnings into MASTER_SPEC.
+
+**To reuse:** keep as is; edit `RETRO_QUESTIONS` if the next video has different goals.
 
 ---
 

@@ -1,0 +1,86 @@
+{
+  "_about": "Launch record for /ads (🚀 Launch log). One entry per campaign launch; steps follow spec/ads/RUNBOOK.md. status: done | waiting | todo. Screenshots live in public/ads/shots/<id>/ and must not show emails, card digits or account IDs.",
+  "launches": [
+    {
+      "id": "future-jobs-2026",
+      "title": "Future Jobs in the AI Age · ≈$5 cold-audience test (GBP account)",
+      "video": "https://www.youtube.com/watch?v=VIDEO_ID",
+      "campaignName": "future-jobs-ai-age · min-spend",
+      "route": "Claude in Chrome (Google Ads UI); no API secrets, nothing in Key Vault",
+      "account": "The GBP Google Ads account from the first launch (Expert mode · UK · GBP)",
+      "cap": "£3.90 campaign total (≤ $5 at GBP/USD 1.25–1.35)",
+      "dates": "[CONFIRM] publish day → +5 days (6 days, ≈ £0.65/day)",
+      "estimate": "Plan: 97–390 views at £0.01–£0.04 (assumption; Google shows its own estimate in the budget step)",
+      "steps": [
+        {
+          "n": 1,
+          "title": "Make the ad: asset, thumbnail, headline + lines, AI label",
+          "status": "todo",
+          "detail": "Full video as in-feed; thumbnail from /videos; copy on /ads; Phase 0 of the runbook."
+        },
+        {
+          "n": 2,
+          "title": "Publish the video (Public, embedding on) and set its link on /ads",
+          "status": "todo",
+          "detail": "The 🤖 readiness row turns green when YouTube oEmbed answers 200.",
+          "code": "curl -s -o /dev/null -w \"%{http_code}\" \"https://www.youtube.com/oembed?format=json&url=<video-url>\""
+        },
+        {
+          "n": 3,
+          "title": "Pick the GBP Google Ads account (Expert mode)",
+          "status": "todo",
+          "detail": "Same account as the first launch; billing country, time zone and currency are fixed."
+        },
+        {
+          "n": 4,
+          "title": "Link the YouTube channel",
+          "status": "todo",
+          "detail": "Directly to the account; if it isn't listed, link from YouTube Studio → Advanced settings and approve under Received."
+        },
+        {
+          "n": 5,
+          "title": "Create the own-audience segments",
+          "status": "todo",
+          "detail": "Audience manager → YouTube users: subscribers + viewers of any video, 540 days. Do this first: they need hours to populate."
+        },
+        {
+          "n": 6,
+          "title": "Build the campaign",
+          "status": "todo",
+          "detail": "Video views · Video · in-feed only · YouTube only · GB/US/IE/CA/AU · English · 25–54 · keywords · AI label · final URL = channel · £3.90 total · 6 days · target CPV £0.03."
+        },
+        {
+          "n": 7,
+          "title": "Create campaign (owner's yes for the exact cap and dates)",
+          "status": "todo",
+          "detail": "Screenshot the created campaign into public/ads/shots/future-jobs-2026/."
+        },
+        {
+          "n": 8,
+          "title": "Exclude your own audience",
+          "status": "todo",
+          "detail": "Campaign → Audiences → Exclusions → the two segments. Retry later if new segments fail to save."
+        },
+        {
+          "n": 9,
+          "title": "Spend guard hourly",
+          "status": "todo",
+          "detail": "Paste the code from /api/ads/guard.js, Authorize (owner), Preview, Run, Frequency: Hourly.",
+          "code": "curl -s https://future-jobs-ai-age.fly.dev/api/ads/guard.js"
+        },
+        {
+          "n": 10,
+          "title": "Enter results on /ads after the end date",
+          "status": "todo",
+          "detail": "YouTube Studio → Analytics → Traffic source: YouTube advertising."
+        },
+        {
+          "n": 11,
+          "title": "Run the 🔁 Retro",
+          "status": "todo",
+          "detail": "/retro: metrics, answers, learnings, verdict; then score /why actual and snapshot the spec."
+        }
+      ]
+    }
+  ]
+}
